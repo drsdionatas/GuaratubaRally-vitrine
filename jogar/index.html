@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Guaratuba Rally: jogue no navegador</title>
+<meta name="description" content="Rali 3D na Praia do Brejatuba, em Guaratuba, litoral do Paraná: areia molhada, dunas e três rivais. Grátis, no computador ou no celular, sem instalar nada.">
+<link rel="canonical" href="https://drsdionatas.github.io/GuaratubaRally-vitrine/jogar/">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Guaratuba Rally"><meta property="og:url" content="https://drsdionatas.github.io/GuaratubaRally-vitrine/jogar/">
+<meta property="og:title" content="Guaratuba Rally: jogue no navegador"><meta property="og:description" content="Rali 3D na Praia do Brejatuba, em Guaratuba, litoral do Paraná: areia molhada, dunas e três rivais. Grátis, no computador ou no celular, sem instalar nada.">
+<meta property="og:image" content="https://drsdionatas.github.io/GuaratubaRally-vitrine/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d2b3a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Guaratuba"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="jogo.webmanifest"><link rel="icon" type="image/png" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
+<link rel="stylesheet" href="fontes.css">
+<style>
+:root{--ink:#062430;--foam:#f8f4ea;--red:#e2291c;--sand:#ffd15c;--sea:#7fe0d6;--pn:rgba(5,28,38,.64);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden;background:#0d2b3a;color:var(--foam);color-scheme:dark;font:500 16px/1.35 RCond,"Roboto Condensed","Arial Narrow",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.big{font:italic 800 1em/1 RCond,"Roboto Condensed","Arial Narrow",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* visibilidade por estado */
+.hud,.tela{position:fixed;transition:opacity .35s}
+body:not([data-st=race]):not([data-st=count]) .hud{opacity:0;pointer-events:none;visibility:hidden}
+.tela{inset:0;opacity:0;visibility:hidden;pointer-events:none}
+body[data-st=load] #load,body[data-st=menu] #menu,body[data-st=pause] #pausa,body[data-st=end] #fim{opacity:1;visibility:visible;pointer-events:auto}
+</style>
+</head>
+<body data-st="load">
+<canvas id="c" aria-label="Corrida 3D na praia de Guaratuba"></canvas>
+
+<style>
+#load{display:grid;place-items:end start;padding:calc(28px + var(--st)) calc(28px + var(--sr)) calc(34px + var(--sb)) calc(28px + var(--sl));background:linear-gradient(#0a2c4400 40%,#0a2734e6),#2b5f8c url(assets/ceu.jpg) 78% 92%/340% auto}
+#load .big{font-size:clamp(46px,11vw,104px);letter-spacing:-.01em;text-shadow:0 3px 24px #06243088}
+#load p{font-size:18px;margin:4px 0 18px}
+#bar{width:min(420px,78vw);height:6px;border-radius:6px;background:#f8f4ea33;overflow:hidden}#bar i{display:block;height:100%;width:4%;background:var(--foam);transition:width .25s}
+#erro{max-width:46ch;font-size:18px;line-height:1.45}
+</style>
+<noscript><p style="position:fixed;inset:auto 20px 20px;z-index:9;font-size:18px">O jogo precisa de JavaScript ligado para abrir.</p></noscript>
+<section id="load" class="tela"><div><h1 class="big">GUARATUBA</h1><p id="ldt">Rally na Praia do Brejatuba</p><div id="bar"><i></i></div><p id="erro" hidden></p></div></section>
+
+<style>
+#menu{background:linear-gradient(90deg,rgba(4,26,36,.86),rgba(4,26,36,.52) 34%,transparent 58%);display:flex;align-items:center;padding:calc(18px + var(--st)) calc(22px + var(--sr)) calc(18px + var(--sb)) calc(clamp(20px,4.6vw,64px) + var(--sl));overflow-y:auto;touch-action:pan-y}
+.col{width:min(430px,100%);margin-block:auto}
+.col h1{font-size:clamp(52px,7.4vw,96px);letter-spacing:-.012em;line-height:.9;margin-left:-4px}
+.col .sub{font-size:18px;color:#d6e6e6;margin:8px 0 18px}
+.carro{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;background:rgba(6,36,48,.72);border-radius:12px;padding:13px 16px 12px}
+.carro b{display:block;font-size:30px}.carro span{color:#c3d6d8;font-size:15px}.carro .r{text-align:right;flex:none}.carro .r b{font-size:25px;color:var(--sand)}
+.ops{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;margin:14px 0 16px;font-size:16px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{min-height:38px;padding:4px 13px;border-radius:8px;background:rgba(248,244,234,.12);font-weight:700;font-size:16px}.seg button[aria-pressed=true]{background:var(--foam);color:var(--ink)}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:6px 40px;border-radius:12px;background:var(--red);color:#fff;font-size:33px;box-shadow:0 8px 26px #0006;transition:transform .12s,background .15s}.go:hover{background:#f33a2b}.go:active{transform:scale(.97)}
+.dica{margin-top:16px;color:#d3e2e3;font-size:15px;line-height:1.75}.dica kbd{font:700 14px RCond,sans-serif;background:rgba(248,244,234,.17);border-radius:5px;padding:3px 7px;margin-right:3px}
+.so-toque{display:none}body.toque .so-toque{display:block}body.toque .so-tecla{display:none}
+.canto{position:absolute;top:calc(12px + var(--st));right:calc(14px + var(--sr));display:flex;gap:8px;align-items:center}
+.ic{width:44px;height:44px;border-radius:11px;background:var(--pn);display:grid;place-items:center;flex:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mudo .som1{display:none}body:not(.mudo) .som0{display:none}
+@media (orientation:portrait){#menu{align-items:flex-end;background:linear-gradient(0deg,rgba(4,26,36,.93) 38%,rgba(4,26,36,.55) 62%,transparent 84%)}.col{width:100%;max-width:520px;margin:0 auto}.col h1{font-size:min(18.4vw,110px)}.go{width:100%}.seg{gap:3px}.seg button{padding:4px 7.5px;font-size:15px}.ops{gap:8px 11px}}
+@media (orientation:portrait) and (max-height:730px){#menu{padding-bottom:calc(12px + var(--sb))}.col h1{font-size:min(17vw,92px)}.col .sub{margin:3px 0 8px;font-size:15px}.carro{padding:7px 13px}.carro b{font-size:23px}.carro>div:first-child span{display:none}.carro .r{display:flex;align-items:baseline;gap:9px}.ops{margin:9px 0 10px;gap:5px 11px}.seg button{min-height:35px}.go{min-height:50px;font-size:27px}.dica{margin-top:8px;font-size:14px;line-height:1.4}}
+@media (max-height:440px) and (orientation:landscape){.col h1{font-size:52px}.col .sub{margin:4px 0 9px;font-size:16px}.carro{padding:7px 13px}.carro b{font-size:23px}.carro .r b{font-size:20px}.ops{margin:8px 0 9px;gap:5px 12px}.seg button{min-height:33px;padding:2px 11px}.go{min-height:46px;font-size:26px}.dica{margin-top:8px;line-height:1.4;font-size:14px}}
+</style>
+<section id="menu" class="tela" aria-label="Menu">
+  <div class="col">
+    <h1 class="big">GUARATUBA</h1>
+    <p class="sub">Rally na Praia do Brejatuba, litoral do Paraná</p>
+    <div class="carro"><div><b class="big">GUARÁ Nº 41</b><span>Areia molhada, dunas e restinga contra 3 rivais</span></div><div class="r"><span>Recorde</span><b class="big" id="recorde">–</b></div></div>
+    <div class="ops">
+      <span>Voltas</span><div class="seg"><button data-voltas="1">1</button><button data-voltas="3">3</button><button data-voltas="5">5</button></div>
+      <span>Gráficos</span><div class="seg"><button data-q="auto">Auto</button><button data-q="leve">Leve</button><button data-q="medio">Médio</button><button data-q="alto">Alto</button><button data-q="ultra">Ultra</button></div>
+      <span class="so-toque">Acelerar</span><div class="seg so-toque"><button data-auto="1">Automático</button></div>
+    </div>
+    <button class="go big" id="largar">LARGAR</button>
+    <p class="dica so-tecla"><kbd>W A S D</kbd>ou setas dirigem &nbsp; <kbd>Espaço</kbd>freio de mão &nbsp; <kbd>V</kbd>câmera<br><kbd>R</kbd>volta à pista &nbsp; <kbd>M</kbd>som &nbsp; <kbd>Esc</kbd>pausa &nbsp; ou use um controle</p>
+    <p class="dica so-toque">Volante à esquerda, pedais à direita. Com o celular deitado a visão da pista é maior.</p>
+  </div>
+  <div class="canto"><button class="ic" data-ac="comp" aria-label="Compartilhar o jogo"><svg viewBox="0 0 24 24"><path d="M12 14.5V3.8M8 7.6l4-4 4 4M7 11H5v9h14v-9h-2"/></svg></button><button class="ic" data-ac="som" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="som1" d="M16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12"/><path class="som0" d="M17 9.5l5 5m0-5l-5 5"/></svg></button><button class="ic" data-ac="cheia" id="cheia" hidden aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+</section>
+
+<style>
+.pn{background:var(--pn);border-radius:10px;padding:9px 14px}
+.lb{font-size:13px;color:#c4d6d9;line-height:1.1}
+#ppos{top:calc(14px + var(--st));left:calc(16px + var(--sl));display:flex;gap:22px;align-items:flex-start;padding:7px 15px 8px}
+#pos{font-size:58px;line-height:.86}#ppos .o{font-size:24px;vertical-align:top}#ppos sub{font:700 20px RCond,sans-serif;color:#a9bfc4;vertical-align:baseline;margin-left:2px}
+#ppos .v{text-align:right;font-size:30px;font-weight:700;line-height:1}#ppos .v span{color:#a9bfc4;font-size:21px}
+#ptempo{top:calc(14px + var(--st));right:calc(16px + var(--sr));text-align:right;min-width:148px;padding:7px 14px 8px}#tempo{font-size:38px;font-weight:700;line-height:1;font-feature-settings:"tnum"}#ptempo .m{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#d5e3e5;margin-top:3px}
+#pmapa{left:calc(16px + var(--sl));bottom:calc(14px + var(--sb));padding:4px}#mapa{display:block;width:230px;height:108px}
+#pvel{right:calc(16px + var(--sr));bottom:calc(14px + var(--sb));display:grid;grid-template-columns:auto 1fr;gap:0 18px;align-items:end;min-width:232px;padding:9px 15px 11px}
+.rodas{display:grid;grid-template-columns:11px 13px 11px;grid-template-rows:23px 23px;gap:5px 4px;justify-content:center}.rodas i{border-radius:3px;background:#8a97a3}.rodas u{grid-area:1/2/3/3;border-radius:4px;background:#f8f4ea22}
+#piso{font-size:13px;font-weight:700;margin-top:4px;min-width:62px;text-align:center}
+.kv{display:flex;align-items:flex-end;justify-content:flex-end;gap:7px}#kmh{font-size:62px;line-height:.82;letter-spacing:-.02em}#marcha{color:var(--sand);font-size:23px;font-weight:700;line-height:1}
+#rpm{grid-column:1/-1;height:7px;margin-top:9px;border-radius:2px;background:linear-gradient(90deg,var(--sand) var(--r,0%),#f8f4ea2b 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 2px),#0000 0 5%);mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 2px),#0000 0 5%)}#rpm.corte{background:linear-gradient(90deg,var(--red) var(--r,0%),#f8f4ea2b 0)}
+body.cabine #pmapa,body.cabine #pvel{opacity:0;visibility:hidden}
+#msg{position:fixed;left:50%;top:33%;transform:translate(-50%,-50%) scale(.92);font:italic 800 clamp(34px,6.4vw,74px)/1 RCond,"Roboto Condensed",sans-serif;white-space:nowrap;opacity:0;transition:opacity .16s,transform .16s;pointer-events:none;text-shadow:0 3px 18px #03181faa,0 0 2px #03181f}#msg.on{opacity:1;transform:translate(-50%,-50%)}#msg.num{font-size:clamp(120px,24vh,210px)}#msg.peq{font-size:clamp(23px,3.4vw,36px);top:25%}
+#parc{top:calc(92px + var(--st));right:calc(16px + var(--sr));padding:6px 14px;font-weight:700;font-size:18px;opacity:0!important;transition:opacity .3s}.parcial #parc{opacity:1!important}
+#acoes{top:calc(14px + var(--st));right:calc(178px + var(--sr));display:flex;gap:8px}
+#toque{inset:0;display:none;pointer-events:none}body.toque #toque{display:block}
+#volante{position:absolute;left:calc(14px + var(--sl));bottom:calc(14px + var(--sb));width:min(39vw,290px);height:min(38vh,150px);pointer-events:auto;touch-action:none;display:grid;place-items:center;border-radius:80px;background:rgba(5,28,38,.34);border:2px solid #f8f4ea38}#volante::before,#volante::after{content:"";position:absolute;top:50%;width:13px;height:13px;border:solid #f8f4eacc;border-width:0 0 4px 4px;transform:translateY(-50%) rotate(45deg);left:22px}#volante::after{left:auto;right:22px;transform:translateY(-50%) rotate(225deg)}#volante.on{background:rgba(5,28,38,.5)}
+#manete{width:86px;height:86px;border-radius:50%;border:9px solid #f8f4eae0;display:grid;place-items:center;background:#0518204d;pointer-events:none}#manete::before{content:"";width:100%;height:9px;background:linear-gradient(90deg,#f8f4eae0 32%,var(--red) 32% 68%,#f8f4eae0 68%)}
+.ped{position:absolute;pointer-events:auto;touch-action:none;border-radius:16px;background:rgba(5,28,38,.46);border:2px solid #f8f4ea4d;font:italic 800 19px RCond,sans-serif;display:grid;place-items:center}.ped.on{background:#f8f4ea;color:var(--ink)}
+#acel{right:calc(16px + var(--sr));bottom:calc(14px + var(--sb));width:104px;height:150px}#freio{right:calc(130px + var(--sr));bottom:calc(14px + var(--sb));width:92px;height:104px}#mao{right:calc(130px + var(--sr));bottom:calc(126px + var(--sb));width:92px;height:38px;font-size:15px}
+body.toque #pmapa{bottom:auto;top:calc(82px + var(--st))}body.toque #mapa{width:150px;height:70px}
+body.toque #pvel{right:auto;bottom:auto;left:calc(174px + var(--sl));top:calc(14px + var(--st));min-width:196px;padding:7px 12px 8px;gap:0 12px}body.toque #kmh{font-size:44px}body.toque .rodas{grid-template-rows:17px 17px}body.toque #rpm{margin-top:6px;height:6px}
+@media (orientation:portrait){#acoes{right:calc(16px + var(--sr));top:calc(88px + var(--st))}body.toque #pvel{left:calc(16px + var(--sl));top:calc(166px + var(--st));min-width:158px}#volante{width:44vw}#msg{top:30%}#freio{right:calc(122px + var(--sr));width:78px}#mao{right:calc(122px + var(--sr));width:78px}#parc{top:calc(142px + var(--st))}}
+@media (max-width:760px) and (orientation:landscape){#pos{font-size:46px}#tempo{font-size:30px}#ptempo{min-width:126px}#acoes{right:calc(152px + var(--sr))}body.toque #pmapa{top:calc(70px + var(--st))}body.toque #mapa{width:132px;height:62px}#volante{height:min(36vh,128px)}#manete{width:76px;height:76px}#acel{height:128px;width:92px}#freio{right:calc(116px + var(--sr));width:82px;height:86px}#mao{right:calc(116px + var(--sr));bottom:calc(108px + var(--sb));width:82px;height:34px}body.toque #pvel{left:calc(148px + var(--sl));min-width:170px}body.toque #kmh{font-size:38px}#ppos{gap:14px;padding:7px 12px}}
+</style>
+<div id="ppos" class="hud pn"><div><span class="big" id="pos">3</span><span class="big o">º</span><sub>/4</sub></div><div class="v"><div class="lb">VOLTA</div><b id="vt">1</b><span id="vm">/3</span></div></div>
+<div id="ptempo" class="hud pn"><div id="tempo">0:00.0</div><div class="m"><span>RECORDE</span><span id="melhor">–</span></div></div>
+<div id="parc" class="hud pn">Volta <span id="volta"></span></div>
+<div id="pmapa" class="hud pn"><canvas id="mapa" width="460" height="216" aria-label="Mapa da pista"></canvas></div>
+<div id="pvel" class="hud pn"><div><div class="rodas"><i id="rd0"></i><u></u><i id="rd1"></i><i id="rd2"></i><i id="rd3"></i></div><div id="piso">FIRME</div></div><div class="kv"><span class="big" id="kmh">0</span><div><div id="marcha">1</div><div class="lb">KM/H</div></div></div><div id="rpm"></div></div>
+<div id="acoes" class="hud"><button class="ic" data-ac="cam" aria-label="Trocar câmera"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="12.5" r="3.6"/></svg></button><button class="ic" data-ac="volta" aria-label="Voltar à pista"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H6M9 1L6 4l3 3"/></svg></button><button class="ic" data-ac="pausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+<div id="toque" class="hud"><div id="volante" aria-label="Volante"><div id="manete"></div></div><button class="ped" id="freio">FREIO</button><button class="ped" id="mao">MÃO</button><button class="ped" id="acel">ACEL.</button></div>
+<div id="msg" role="status"></div>
+
+<style>
+#pausa,#fim{display:grid;place-items:center;background:rgba(4,24,33,.58);padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl));overflow:auto;touch-action:pan-y}
+.cx{background:rgba(5,30,41,.93);border-radius:16px;padding:22px 24px;width:min(440px,100%)}.cx h2{font-size:44px;margin-bottom:14px}.pil{display:grid;gap:9px}.pil button{min-height:50px;border-radius:10px;background:rgba(248,244,234,.13);font-weight:700;font-size:20px}.pil .p1{background:var(--red)}
+#fim{place-items:center start;background:none;padding-left:calc(clamp(16px,4.6vw,64px) + var(--sl))}#fim .cx{width:min(500px,100%);background:rgba(5,30,41,.86)}
+.res{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.res .p{font-size:104px;line-height:.8}.res .p small{font-size:34px;vertical-align:top}.res .p em{font-size:30px;margin-left:6px}.res .q{text-align:right}.res #rt{font-size:42px;font-weight:700;line-height:1;font-feature-settings:"tnum"}#rb{color:var(--sand);font-weight:700}
+#fim table{width:100%;border-collapse:separate;border-spacing:0 4px;margin:14px 0 12px;font-size:17px;font-weight:700}#fim td{padding:7px 8px;background:rgba(248,244,234,.07)}#fim td:first-child{border-radius:7px 0 0 7px}#fim td:last-child{border-radius:0 7px 7px 0;text-align:right;font-feature-settings:"tnum"}#fim .eu td{background:rgba(248,244,234,.22)}.cor i{display:block;width:7px;height:20px;border-radius:2px}
+.pe{display:flex;gap:9px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.pe span{margin-right:auto;color:#c8d9dc}.pe button{min-height:50px;padding:4px 20px;border-radius:10px;background:rgba(248,244,234,.14);font-size:21px}.pe .p1{background:var(--red)}
+@media (orientation:portrait){#fim{place-items:end center;padding-left:calc(16px + var(--sl))}}
+@media (max-height:440px){.cx{padding:13px 16px}.cx h2{font-size:32px;margin-bottom:8px}.pil{grid-template-columns:1fr 1fr}.pil button{min-height:44px;font-size:17px}.res .p{font-size:70px}.res #rt{font-size:32px}#fim table{margin:7px 0 6px;font-size:15px;border-spacing:0 2px}#fim td{padding:3px 7px}.pe button{min-height:42px;font-size:18px}}
+</style>
+<section id="pausa" class="tela" aria-label="Pausa"><div class="cx"><h2 class="big">PAUSA</h2><div class="pil"><button class="p1" data-ac="pausa">Continuar</button><button data-ac="larga">Recomeçar</button><button data-ac="som">Ligar ou desligar som</button><button data-ac="menu">Sair para o menu</button></div></div></section>
+<section id="fim" class="tela" aria-label="Resultado"><div class="cx"><div class="res"><div class="p big"><span id="rpos">1</span><small>º</small><em>LUGAR</em></div><div class="q"><div id="rt">0:00.00</div><div id="rb"></div></div></div><table><tbody id="tab"></tbody></table><div class="pe"><span id="rl"></span><button class="big" data-ac="menu">MENU</button><button class="big p1" data-ac="larga">CORRER DE NOVO</button></div></div></section>
+
+<script src="js/base.js"></script>
+<script src="js/mesh.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/world.js"></script>
+<script src="js/render.js"></script>
+<script src="js/car.js"></script>
+<script src="js/carview.js"></script>
+<script src="js/cockpit.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
