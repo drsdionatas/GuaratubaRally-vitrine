@@ -1,0 +1,58 @@
+'use strict';
+// Direção do trailer: cada cena prepara os carros, a câmera e os letreiros. Tudo desenhado pelo motor do próprio jogo.
+const D = window.D = { t: 0, tr: 0, guia: [null, null, null, null], esc: 1, cenas: {}, ev: [] };
+const S0 = START_S; // largada
+D.iniciar = () => {
+  G.demo = 1; Cam.update = () => { }; Game.respawn = Game.respawnAny = () => { }; Game.msg = () => { }; Game.laps = 99; Som.hit = () => { }; Som.beep = () => { };
+  Game.pil.forEach((p, i) => { const d = p.drive.bind(p); p.drive = (dt, C, me) => { const f = D.guia[i]; if (f) { f(G.cars[i], D.t, dt); return false; } d(dt, C, me); return false; }; });
+  // água: lâmina fina e constante na faixa molhada, mais gotas e menos névoa
+  const wa = W.water; W.water = (x, z, h, t) => Math.max(wa(x, z, h, t), G.lamina && h < G.lamina && shoreZ(x) - z < 40 ? .055 : 0);
+  FX.cap = 7000; FX.head = 0; FX.a = new Float32Array(FX.cap * FX.S); FX.o = new Float32Array(FX.cap * 12); gl.bindBuffer(gl.ARRAY_BUFFER, FX.vb); gl.bufferData(gl.ARRAY_BUFFER, FX.o.byteLength, gl.DYNAMIC_DRAW);
+  const em = FX.emit.bind(FX), rn = Math.random; D.nev = .5; D.got = 3; D.po = .8;
+  FX.emit = (t, x, y, z, vx, vy, vz, sz, gr, li, al, gy) => { if (t === 1) al *= D.nev; if (t === 0) al *= D.po; em(t, x, y, z, vx, vy, vz, sz, gr, li, al, gy); if (t === 2) for (let k = 1; k < D.got; k++) em(2, x + (rn() - .5) * .25, y, z + (rn() - .5) * .25, vx * (.8 + rn() * .5), vy * (.6 + rn() * .9), vz * (.8 + rn() * .5), sz * (.45 + rn() * .8), gr, li, al, gy); };
+  D.tela = document.createElement('canvas'); D.g = D.tela.getContext('2d');
+};
+// ---------- carros
+D.por = (i, x, z, yaw, kmh) => { const c = G.cars[i]; c.place(x, z, yaw, kmh / 3.6); c.nr = T.near(c.pos[0], c.pos[2]); c.ls = c.nr.s; c.prog = c.nr.s - S0; c.lap = 0; c.fin = null; c.lt = []; c.l0 = 0; c.off = 0; c.flip = 0; c.rev = false; c.wp = [0, 0, 0, 0, 0]; c.c = { thr: 0, brk: 0, hb: 0, st: 0 }; c.gear = 1; while (c.gear < 5 && Math.abs(kmh / 3.6) / CAR.R * PH.gears[c.gear - 1] * PH.fin * 9.5493 > 5200) c.gear++; c.rpm = Math.max(900, kmh / 3.6 / CAR.R * PH.gears[c.gear - 1] * PH.fin * 9.5493); c.wet = D.wet === undefined ? .5 : D.wet; c.dirt = D.dirt === undefined ? .22 : D.dirt; for (const w of c.wh) { w.tk = null; w.spin = Math.random() * 6; } c.farol = D.farol || 0; Game.pil[i].stuck = 0; };
+D.pista = (i, s, lat, kmh, dy) => { const p = T.at(s, lat); D.por(i, p.x, p.z, Math.atan2(-p.tz, p.tx) + (dy || 0), kmh); };
+D.longe = (...ids) => { for (const i of ids) { D.pista(i, S0 + 1330 + i * 14, 0, 0); D.guia[i] = c => { c.c.thr = 0; c.c.brk = 0; c.c.hb = 1; c.vel = [0, c.vel[1], 0]; }; } };
+D.reto = (lat, o) => { o = o || {}; return c => { const v = c.speed, q = T.at(c.nr.s + 9 + v * .5, lat), X = c.X, dx = q.x - c.pos[0], dz = q.z - c.pos[2], al = Math.atan2(-dx * X[2] + dz * X[0], dx * X[0] + dz * X[2]); c.c.st = clamp(al * 2.4, -1, 1); c.c.thr = o.kmh ? (v * 3.6 < o.kmh ? 1 : .15) : o.thr === undefined ? 1 : o.thr; c.c.brk = o.brk || 0; c.c.hb = 0; }; };
+D.parado = rpm => c => { c.c.thr = 0; c.c.brk = 0; c.c.hb = 1; c.c.st = 0; c.rev = false; c.vel = [0, c.vel[1], 0]; c.w = [c.w[0], 0, c.w[2]]; if (rpm) { c.rpm = rpm(D.t); c.w[0] += .010 * Math.sin(G.time * 71 + c.i) * (c.rpm / 2000); } };
+// lençol d'água jogado pelas rodas e explosão de areia no pouso
+D.jorro = (c, dt, k) => { const r = Math.random, X = c.X, Z = [-X[2], 0, X[0]], v = c.vel; for (const w of c.wh) { if (!w.on) continue; const fr = w.k < 2, s = w.lz > 0 ? 1 : -1, [x, y, z] = w.p; w.jo = (w.jo || 0) + dt * k * (fr ? 620 : 380); while (w.jo > 1) { w.jo--; const q = r(), o = s * (1.2 + r() * 5.2), up = 1.6 + r() * r() * 6.6, a = .30 + r() * .55, px = x + (r() - .5) * .5, pz = z + (r() - .5) * .4; if (q < .07) FX.a && FX.emit(1, px, y + .15, pz, v[0] * a + Z[0] * o * .7, up * .75, v[2] * a + Z[2] * o * .7, .25 + r() * .2, 2.0 + r() * 1.5, .5 + r() * .5, .30, y); else { const h = FX.head; FX.emit(2, px, y + .05, pz, v[0] * a + X[0] * r() * 2 + Z[0] * o, up, v[2] * a + X[2] * r() * 2 + Z[2] * o, .004 + r() * r() * .022, 0, 1.4, .95, y - .1); } } } };
+D.estouro = (c, n, k) => { const r = Math.random, X = c.X, [x, , z] = c.pos, y = c.groundY; for (let i = 0; i < n; i++) { const a = r() * TAU, f = (r() < .5 ? 1.45 : -1.45) + (r() - .5) * 1.2, ca = Math.cos(a), sa = Math.sin(a), px = x + X[0] * f + ca * (.5 + r() * .7), pz = z + X[2] * f + sa * (.5 + r() * .7); if (i % 4 === 0) { const s = (2 + r() * 7) * k; FX.emit(0, px, y + .1 + r() * .4, pz, c.vel[0] * .25 + ca * s, .6 + r() * r() * 7 * k, c.vel[2] * .25 + sa * s, .30 + r() * .5, 3.0 + r() * 2.4, .9 + r() * 1.3, .55, y); } else { const s = (3 + r() * 11) * k; FX.emit(3, px, y + .08, pz, c.vel[0] * (.2 + r() * .5) + ca * s, 1.5 + r() * r() * 12 * k, c.vel[2] * (.2 + r() * .5) + sa * s, .008 + r() * r() * .035, 0, 1.8, .95, y); } } };
+// parede de água quando o carro acerta a onda
+D.impacto = (c, n, k) => { const r = Math.random, X = c.X, Z = [-X[2], 0, X[0]], v = c.vel; for (let i = 0; i < n; i++) { const l = (r() - .5) * 2, px = c.pos[0] + X[0] * (2.0 + r() * .5) + Z[0] * l * .95, pz = c.pos[2] + X[2] * (2.0 + r() * .5) + Z[2] * l * .95, y = c.groundY, up = (1.5 + r() * 6.5) * k * (1.15 - Math.abs(l) * .45), o = (l * 5.5 + (r() - .5) * 2.5) * k, a = .55 + r() * .6; if (i % 26 === 0) FX.emit(1, px, y + .3, pz, v[0] * a + Z[0] * o * .8, up * .8, v[2] * a + Z[2] * o * .8, .35 + r() * .3, 2.6 + r() * 1.6, .8 + r() * .7, .62, y); else { const g = D.got; D.got = 1; FX.emit(2, px, y + .1, pz, v[0] * a + Z[0] * o, up, v[2] * a + Z[2] * o, .005 + r() * r() * .030, 0, 1.8, .95, y - .1); D.got = g; } } };
+// acha o rumo da decolagem que faz o carro cair dentro da pista; devolve o ponto de pouso
+D.voo = (s0, kmh) => { let best = null; for (let k = -8; k <= 8; k++) { const dy = k * .02; D.pista(0, s0, 0, kmh, dy); const c = G.cars[0]; let ar = 0, t = 0, pos = null; for (let i = 0; i < 900; i++) { c.c.thr = .8; c.c.st = 0; c.c.hb = 0; c.c.brk = 0; c.hold = false; c.step(1 / 240, G.time); t += 1 / 240; if (!c.on) ar += 1 / 240; else if (ar > .5) { pos = c.pos.slice(); break; } } if (!pos) continue; const nr = T.near(pos[0], pos[2]), d = Math.abs(nr.d || 0); if (!best || d < best.d) best = { d, dy, t, ar, pos, vel: c.vel.slice(), s: nr.s }; } return best; };
+// ---------- tempo
+D.rolar = s => { const n = Math.round(s * 60); for (let i = 0; i < n; i++) { G.time += 1 / 60; Game.st = 'race'; Game.update(1 / 60); } };
+D.passo = dt => { if (D.s.alvo !== undefined) G.refv = G.cars[D.s.alvo].vel; D.t += dt; G.time += dt; Game.st = 'race'; Game.update(dt); if (D.s.faz) D.s.faz(dt, D.tr); };
+// ---------- câmera
+const am = {}; // referencial suavizado do carro
+D.ref = (i, tau) => { const c = G.cars[i], k = i + ':' + tau, a = am[k], X = c.X, y = Math.atan2(-X[2], X[0]); if (!a || a.id !== D.id) { am[k] = { id: D.id, y, h: c.groundY, t: D.t }; } else { const d = D.t - a.t, e = 1 - Math.exp(-d / tau); a.y += wrapPi(y - a.y) * e; a.h += (c.groundY - a.h) * e; a.t = D.t; } const b = am[k], cy = Math.cos(b.y), sy = Math.sin(b.y); return { p: c.pos, at: (f, u, r) => [c.pos[0] + cy * f + sy * r, b.h + u, c.pos[2] - sy * f + cy * r] }; };
+D.mao = (a, f) => { const t = D.tr * (f || 1); return [a * (Math.sin(t * 1.9) + .6 * Math.sin(t * 4.3 + 1)), a * (.8 * Math.sin(t * 2.3 + 2) + .5 * Math.sin(t * 5.1)), a * (Math.sin(t * 1.7 + 4) + .5 * Math.sin(t * 3.9 + 2))]; };
+D.chao = (x, z, u) => [x, Math.max(W.h(x, z), 0) + u, z];
+D.lerp3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+D.suave = k => k * k * (3 - 2 * k);
+D.camera = v => {
+  const p = v.p.slice(), g = W.h(p[0], p[2]) + .10; if (!v.livre && p[1] < g) p[1] = g; let up = [0, 1, 0]; const F = v3.norm(v3.sub(v.a, p)); if (v.rol) { const Rr = v3.norm(v3.cross(F, up)); up = v3.norm(v3.add(up, v3.mul(Rr, v.rol))); }
+  const c = G.cam; c.p = p; c.F = F; c.R = v3.norm(v3.cross(F, up)); c.U = v3.cross(c.R, F); c.fy = (v.fov || 40) * PI / 180; c.focus = v.luz || v.foco || null; c.n = v.n || .12; c.f = 9000; G.cockpit = !!v.cab;
+  const fd = v.foco ? Math.max(.3, v3.dot(v3.sub(v.foco, p), F)) : 1e4; R.dof = [fd, (v.ab || 0) * R.w / 1280, 15 * R.w / 1280, 34];
+};
+// ---------- letreiros
+D.letra = (g, w, h, txt, o) => {
+  o = o || {}; const fs = (o.tam || .16) * h, k = o.k === undefined ? 1 : o.k; g.save(); g.globalAlpha = o.alfa === undefined ? 1 : o.alfa; g.translate((o.x === undefined ? .5 : o.x) * w, (o.y === undefined ? .5 : o.y) * h); g.scale(k, k); g.font = `${o.peso || 'italic 800'} ${fs}px ${o.fonte || 'RCond'}`; g.textAlign = o.al || 'center'; g.textBaseline = 'middle'; if (o.esp) g.letterSpacing = o.esp * fs + 'px'; if (o.somb !== 0) { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = fs * .22; } g.fillStyle = o.cor || '#f8f4ea'; g.fillText(txt, 0, 0); g.restore();
+};
+// cartão com batida: número grande e palavra embaixo, com reflexo na areia
+D.cartao = (g, w, h, t, t0, dur, num, pal, o) => { const u = t - t0; if (u < 0 || u > dur) return; o = o || {}; const k = 1 + .30 * Math.exp(-u * 16), a = clamp(u * 22, 0, 1) * clamp((dur - u) * 8, 0, 1), x = o.x === undefined ? .5 : o.x, y = o.y === undefined ? .40 : o.y; D.letra(g, w, h, num, { tam: o.tam || .34, x, y, k, alfa: a, esp: -.012 }); D.letra(g, w, h, pal, { tam: (o.tam || .34) * .36, x, y: y + (o.tam || .34) * .66, k, alfa: a, cor: '#ffd15c' }); };
+// nome do rival no canto
+D.nome = (g, w, h, t, i, sub) => { const u = clamp(t * 7, 0, 1), e = 1 - Math.pow(1 - u, 3), T_ = TEAM[i], x = .055 - (1 - e) * .10; g.save(); g.globalAlpha = e; g.fillStyle = T_.hud; g.fillRect(x * w, .72 * h, .006 * w, .165 * h); g.restore(); D.letra(g, w, h, T_.nome + ' Nº ' + T_.num, { tam: .105, x: x + .018, y: .765, al: 'left', alfa: e }); D.letra(g, w, h, sub, { tam: .050, x: x + .019, y: .857, al: 'left', alfa: e, peso: '500', cor: '#dfe9ea' }); };
+D.preparar = (id, w, h) => { const s = D.cenas[id]; if (!s) throw new Error('sem cena ' + id); D.id = id; D.t = 0; D.tr = 0; D.guia = [null, null, null, null]; G.lamina = 0; G.refv = null; G.bando = null; G.escala = 1; D.farol = 0; D.wet = undefined; D.dirt = undefined; D.nev = .5; D.got = 3; D.po = .8; R.q.part = 1.3; R.esp = [0, .55, 9, 1]; R.blur = 1; G.cockpit = false; Game.st = 'race'; FX.clear(); Tracks.clear(G.cars); D.s = {}; s.monta(D.s); for (const c of G.cars) { c.sync(); for (const w of c.wh) w.rspin = w.spin; CarView.mats(c); } D.tr = 0; D.t = 0; G.cam.cut = true; R.prevVP = null; D.tela.width = R.w; D.tela.height = R.h; };
+// quadro i da cena: simula, enquadra, desenha e devolve JPEG + dados para o som
+D.quadro = (i, fps, so) => {
+  const s = D.cenas[D.id], tr = i / fps, esc = typeof s.vel === 'function' ? s.vel(tr) : s.vel === undefined ? 1 : s.vel; D.tr = tr; G.escala = esc; if (i) D.passo(esc / fps); const v = s.cam(tr, D.s); D.camera(v); R.fade = 1;
+  if (so) return null; if (!i) { R.render(G.cam); } R.render(G.cam); const g = D.g, w = R.w, h = R.h; g.globalAlpha = 1; g.drawImage(R.cv, 0, 0); if (s.letra) s.letra(g, w, h, tr);
+  const m = s.esc ? s.esc(tr) : 0; if (m > 0) { g.globalAlpha = Math.min(1, m); g.fillStyle = s.fcor || '#000'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; } return D.tela.toDataURL('image/jpeg', .95);
+};
+D.dados = () => { const c = G.cam; return { t: +D.tr.toFixed(4), e: +(G.escala || 1).toFixed(3), c: G.cars.map(k => { const d = v3.sub(k.pos, c.p); let sl = 0, ag = 0, on = 0; for (const w of k.wh) { if (w.on) on++; sl += w.on ? w.slip : 0; if (w.on && w.piso === PISO.agua) ag++; } return [+v3.len(d).toFixed(2), +v3.dot(v3.norm(d), c.R).toFixed(3), +v3.dot(k.vel, v3.norm(d)).toFixed(2), Math.round(k.rpm), +(k.thr || 0).toFixed(2), +k.speed.toFixed(2), +(sl / 4).toFixed(2), ag, on]; }) }; };

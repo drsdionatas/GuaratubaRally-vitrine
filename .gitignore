@@ -2,3 +2,11 @@ ferramentas/tmp/
 __pycache__/
 *.pyc
 .DS_Store
+ferramentas/trailer/filme/
+ferramentas/trailer/fotos/
+ferramentas/trailer/masc/
+ferramentas/trailer/fq/
+ferramentas/trailer/*.mp4
+ferramentas/trailer/mix.wav
+ferramentas/trailer/lista.txt
+ferramentas/trailer/cartao.png

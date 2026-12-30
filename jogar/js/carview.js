@@ -27,7 +27,7 @@ const CarView = {
     gl.disable(gl.CULL_FACE); GLX.use(R.P.car, C);
     for (let k = 0; k < G.cars.length; k++) {
       const c = G.cars[k]; if (!inFrustum(F, c.rpos[0], c.rpos[1], c.rpos[2], 3.4)) { c.vis = false; continue; } const g = this.geo[k], me = k === 0, d = v3.len(v3.sub(c.rpos, cam.p)); if (k && d < 2.5) { c.vis = false; continue; } c.vis = true; const near = d < 26 * R.q.lk, B = near ? g.hi : g.lo, Wh = near ? g.wheel : g.wl;
-      const mb = c.mb = me ? 0 : .49 * clamp(v3.len(v3.sub(c.vel, G.cars[0].vel)) / Math.max(4, v3.len(G.cars[0].vel)), 0, 1); GLX.set({ uTex: this.tex[k], uP: [mb, c.brake > .05 ? 1 : 0, c.dirt, c.wet || 0], uP2: [.0, c.groundY, .55, d < 30 && R.q.det ? 1 : 0], uM: c.M }); drawGeo(B.body); if (!(me && G.cockpit)) drawGeo(B.driver); else Cockpit.draw(c);
+      const rv = G.refv || G.cars[0].vel, mb = c.mb = me ? 0 : .49 * clamp(v3.len(v3.sub(c.vel, rv)) / Math.max(4, v3.len(rv)), 0, 1); GLX.set({ uTex: this.tex[k], uP: [mb, c.brake > .05 ? 1 : 0, c.dirt, c.wet || 0], uP2: [c.farol || 0, c.groundY, .55, d < 30 && R.q.det ? 1 : 0], uM: c.M }); drawGeo(B.body); if (!(me && G.cockpit)) drawGeo(B.driver); else Cockpit.draw(c);
       GLX.set({ uP2: [0, c.groundY, .55, 2], uP: [mb, 0, c.dirt * .92, c.wet || 0] }); for (let w = 0; w < 4; w++) { GLX.set({ uM: c.WM[w] }); drawGeo(Wh); }
       if (d < 40 * R.q.lk + 8) { for (const A of c.AM) { GLX.set({ uM: A }); drawGeo(this.axle); } if (d < 14 * R.q.lk + 2) for (const S of c.SM) { GLX.set({ uM: S }); drawGeo(this.spring); } }
     }
@@ -35,7 +35,7 @@ const CarView = {
     gl.enable(gl.CULL_FACE);
   },
   glass(cam, F, C) {
-    gl.depthMask(false); GLX.use(R.P.glass, C); const L = G.cars.map((c, k) => [v3.len(v3.sub(c.rpos, cam.p)), k]).sort((a, b) => b[0] - a[0]);
+    gl.depthMask(false); GLX.use(R.P.glass, Object.assign({ uTex: R.white }, C)); const L = G.cars.map((c, k) => [v3.len(v3.sub(c.rpos, cam.p)), k]).sort((a, b) => b[0] - a[0]);
     for (const [d, k] of L) { const c = G.cars[k]; if (!c.vis) continue; const ck = k === 0 && G.cockpit; GLX.set({ uM: c.M, uP: [k ? 1 : 0, 0, ck ? c.dirt * .35 : c.dirt, 0], uP2: [0, c.groundY, ck ? .04 : .50, 0] }); drawGeo(this.geo[k].hi.glass); }
   }
 };

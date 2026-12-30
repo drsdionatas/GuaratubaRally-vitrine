@@ -43,7 +43,7 @@ const Cam = {
 // ---------- jogo ----------
 const Game = {
   st: 'load', laps: Store.get('voltas', 3), auto: Store.get('auto', false), time: 0, cd: 0, posShow: 3, lapShow: 1,
-  init() { G.cars = TEAM.map((_, i) => new Vehicle(i)); this.pil = G.cars.map((c, i) => new Pilot(c, [.97, 1.0, .985, .965][i], 11 + i * 7)); this.menu(); },
+  init() { G.cars = TEAM.map((_, i) => new Vehicle(i)); for (const c of G.cars) c.farol = 2.2; this.pil = G.cars.map((c, i) => new Pilot(c, [.97, 1.0, .985, .965][i], 11 + i * 7)); this.menu(); },
   grid() { const ord = [2, 1, 0, 3]; ord.forEach((ci, k) => { const p = T.at(START_S - 8.5 - k * 7.2, k % 2 ? 3.1 : -3.1), c = G.cars[ci]; c.place(p.x, p.z, Math.atan2(-p.tz, p.tx)); c.nr = T.near(c.pos[0], c.pos[2]); c.ls = c.nr.s; c.prog = c.nr.s - START_S; c.lap = 0; c.fin = null; c.lt = []; c.l0 = 0; c.dirt = ci ? .5 : .34; c.wet = 0; c.rpm = 900; c.c = { thr: 0, brk: 0, hb: 0, st: 0 }; c.off = 0; c.flip = 0; for (let j = 0; j < 40; j++) c.step(1 / 120, G.time); c.sync(); }); FX.clear(); Tracks.clear(G.cars); },
   menu() { this.st = 'menu'; this.grid(); const c = G.cars[0], p = T.at(START_S + 40, -1.5); c.place(p.x, p.z, Math.atan2(-p.tz, p.tx) + .25); for (let j = 0; j < 60; j++) c.step(1 / 120, G.time); c.sync(); G.cars.slice(1).forEach((o, i) => { const q = T.at(START_S + 22 - i * 9, -5.5 + i * 3.2); o.place(q.x, q.z, Math.atan2(-q.tz, q.tx) + .1 * (i - 1)); for (let j = 0; j < 40; j++) o.step(1 / 120, G.time); o.sync(); }); G.cam.cut = true; this.ui(); },
   start() { Som.start(); this.st = 'count'; this.cd = 3.6; this.time = 0; this.last = 9; Input.st = 0; this.grid(); Cam.yaw = Math.atan2(-T.at(START_S).tz, T.at(START_S).tx); Cam.hy = Cam.cy = undefined; G.cam.cut = true; this.warn = 0; this.msg(''); this.ui(); },

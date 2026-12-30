@@ -2,11 +2,128 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guaratuba Rally</title>
-<link rel="icon" type="image/png" href="jogar/icone-192.png">
-<meta http-equiv="refresh" content="0;url=jogar/">
-<link rel="canonical" href="https://drsdionatas.github.io/GuaratubaRally-vitrine/jogar/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guaratuba Rally: quatro 4x4, uma praia e nenhum juízo</title>
+<meta name="description" content="Quatro 4x4, uma praia e nenhum juízo. Jogo de rali 3D na Praia do Brejatuba, em Guaratuba, para jogar de graça no navegador do computador ou do celular.">
+<link rel="canonical" href="https://drsdionatas.github.io/GuaratubaRally-vitrine/">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Guaratuba Rally"><meta property="og:url" content="https://drsdionatas.github.io/GuaratubaRally-vitrine/">
+<meta property="og:title" content="Guaratuba Rally: quatro 4x4, uma praia e nenhum juízo"><meta property="og:description" content="Jogo de rali 3D na areia, de graça, no navegador do computador ou do celular. Veja o trailer.">
+<meta property="og:image" content="https://drsdionatas.github.io/GuaratubaRally-vitrine/img/og.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10303f">
+<link rel="icon" type="image/png" href="jogar/icone-192.png"><link rel="apple-touch-icon" href="jogar/icone-180.png">
+<link rel="preload" as="font" type="font/woff" href="site/rcond-i800.woff" crossorigin>
+<link rel="stylesheet" href="site/estilo.css?v=1">
 </head>
-<body><p><a href="jogar/">Jogar Guaratuba Rally</a></p></body>
+<body>
+<header class="abre quadro" id="topo">
+  <video id="capa" muted loop playsinline aria-hidden="true" tabindex="-1" data-l="video/capa.mp4" data-p="video/capa_pe.mp4"></video>
+  <div class="letras"><h1 class="nome" aria-label="Guaratuba Rally"><span>Guara</span><span>tuba</span><small>Rally</small></h1></div>
+  <div class="letras reflexo" aria-hidden="true"><div class="vira"><p class="nome"><span>Guara</span><span>tuba</span><small>Rally</small></p></div></div>
+  <picture><source media="(orientation:portrait)" srcset="img/capa_pe-r.webp"><img src="img/capa-r.webp" alt="" width="1600" height="900" decoding="async"></picture>
+  <div class="chamada">
+    <p>Quatro 4x4, uma praia e nenhum juízo.</p>
+    <a class="b cheio" href="jogar/">Jogar agora</a><a class="b vazado" href="#trailer">Ver o trailer</a>
+    <p class="mini">De graça, no computador ou no celular</p>
+  </div>
+</header>
+
+<main>
+<section id="trailer" aria-labelledby="t-trailer">
+  <div class="tela">
+    <video id="filme" playsinline preload="none" poster="img/trailer.webp" src="video/trailer.mp4" aria-label="Trailer do Guaratuba Rally, com 1 minuto e 22 segundos"><track kind="captions" srclang="pt-BR" label="Português" src="video/trailer.vtt"></video>
+    <button id="tocar"><span class="b cheio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2l17 10L5 22z"/></svg>Assistir ao trailer</span></button>
+  </div>
+  <div class="legenda"><h2 id="t-trailer">Ligue o som</h2><p>Um minuto e vinte e dois segundos de câmera lenta, areia espelhada e más decisões, filmados quadro a quadro dentro do próprio jogo.</p></div>
+</section>
+
+<section id="carros" aria-labelledby="t-carros">
+  <div class="cabeca"><h2 id="t-carros">Quatro carros, nenhum deles sensato</h2><p>Todos têm 379 cavalos, 1.850 quilos e tração nas quatro rodas. O que muda é quem está ao volante.</p></div>
+  <div class="palco" id="palco">
+      <figure class="cena quadro q-guara ativa" style="--w:2.777">
+        <picture><source media="(orientation:portrait)" srcset="img/carro-guara-p.webp"><img src="img/carro-guara.webp" alt="Guará número 41, parada na areia molhada com os faróis acesos" width="1600" height="800" decoding="async"></picture>
+        <div class="letras" aria-hidden="true"><p class="nome">Guará</p></div><div class="letras reflexo" aria-hidden="true"><div class="vira"><p class="nome">Guará</p></div></div>
+        <picture><source media="(orientation:portrait)" srcset="img/carro-guara-p-r.webp"><img src="img/carro-guara-r.webp" alt="" width="1600" height="800" decoding="async"></picture>
+      </figure>
+      <figure class="cena quadro q-siri" style="--w:3.996">
+        <picture><source media="(orientation:portrait)" srcset="img/carro-siri-p.webp"><img src="img/carro-siri.webp" alt="Siri-Azul número 27, parada na areia molhada com os faróis acesos" width="1600" height="800" loading="lazy" decoding="async"></picture>
+        <div class="letras" aria-hidden="true"><p class="nome">Siri-Azul</p></div><div class="letras reflexo" aria-hidden="true"><div class="vira"><p class="nome">Siri-Azul</p></div></div>
+        <picture><source media="(orientation:portrait)" srcset="img/carro-siri-p-r.webp"><img src="img/carro-siri-r.webp" alt="" width="1600" height="800" loading="lazy" decoding="async"></picture>
+      </figure>
+      <figure class="cena quadro q-papagaio" style="--w:4.185">
+        <picture><source media="(orientation:portrait)" srcset="img/carro-papagaio-p.webp"><img src="img/carro-papagaio.webp" alt="Papagaio número 77, parada na areia molhada com os faróis acesos" width="1600" height="800" loading="lazy" decoding="async"></picture>
+        <div class="letras" aria-hidden="true"><p class="nome">Papagaio</p></div><div class="letras reflexo" aria-hidden="true"><div class="vira"><p class="nome">Papagaio</p></div></div>
+        <picture><source media="(orientation:portrait)" srcset="img/carro-papagaio-p-r.webp"><img src="img/carro-papagaio-r.webp" alt="" width="1600" height="800" loading="lazy" decoding="async"></picture>
+      </figure>
+      <figure class="cena quadro q-bemtevi" style="--w:4.246">
+        <picture><source media="(orientation:portrait)" srcset="img/carro-bemtevi-p.webp"><img src="img/carro-bemtevi.webp" alt="Bem-te-vi número 53, parada na areia molhada com os faróis acesos" width="1600" height="800" loading="lazy" decoding="async"></picture>
+        <div class="letras" aria-hidden="true"><p class="nome">Bem-te-vi</p></div><div class="letras reflexo" aria-hidden="true"><div class="vira"><p class="nome">Bem-te-vi</p></div></div>
+        <picture><source media="(orientation:portrait)" srcset="img/carro-bemtevi-p-r.webp"><img src="img/carro-bemtevi-r.webp" alt="" width="1600" height="800" loading="lazy" decoding="async"></picture>
+      </figure>
+  </div>
+  <div class="garagem">
+    <div class="placas" role="tablist" aria-label="Escolha um carro">
+      <button role="tab" id="aba-guara" aria-controls="ficha" aria-selected="true" tabindex="0" style="--cor:#d4241a"><b>41</b><span>Guará</span></button>
+      <button role="tab" id="aba-siri" aria-controls="ficha" aria-selected="false" tabindex="-1" style="--cor:#2f7fd6"><b>27</b><span>Siri-Azul</span></button>
+      <button role="tab" id="aba-papagaio" aria-controls="ficha" aria-selected="false" tabindex="-1" style="--cor:#2f9a4a"><b>77</b><span>Papagaio</span></button>
+      <button role="tab" id="aba-bemtevi" aria-controls="ficha" aria-selected="false" tabindex="-1" style="--cor:#e9b21a"><b>53</b><span>Bem-te-vi</span></button>
+    </div>
+    <div id="ficha" role="tabpanel" aria-labelledby="aba-guara" tabindex="0"><p class="papel">Picape. Esta é a sua.</p><p>Tem a aerodinâmica de um guarda-roupa e a delicadeza de uma bigorna. Leva o nome da ave vermelha do litoral, que voa bem melhor.</p></div>
+  </div>
+</section>
+
+<section id="pista" aria-labelledby="t-pista">
+  <div class="cabeca"><h2 id="t-pista">2,3 quilômetros para se arrepender</h2><p>A volta sai da beira do mar, corta as dunas e volta pela restinga. Um piloto bom leva um minuto e meio. Os outros levam um banco de areia para casa.</p></div>
+  <div class="roteiro">
+    <div class="mapa"><svg viewBox="0 0 1100 440" role="img" aria-label="Mapa da pista, com o mar embaixo e as dunas em cima"><path class="mar" d="M-10 460L-10 322L-10 322L30 323L70 324L110 326L150 327L190 329L230 329L270 330L310 329L350 329L390 329L430 329L470 330L510 331L550 333L590 335L630 337L670 338L710 339L750 339L790 337L830 335L870 333L910 331L950 329L990 328L1030 327L1070 327L1110 327L1120 330L1120 460Z"/><ellipse class="morro" cx="1258" cy="288" rx="150" ry="122"/><path class="terra" d="M170 312L179 312L188 313L197 313L206 313L215 314L224 314L233 313L242 313L251 313L260 313L269 313L278 313L287 313L296 313L305 313L314 313L323 313L332 313L341 313L350 313L359 312L368 312L377 312L386 312L395 312L404 312L413 313L422 313L431 313L440 313L449 313L458 313L467 314L476 314L485 314L494 315L503 315L512 315L521 316L530 316L539 316L548 317L557 317L566 318L575 318L584 319L593 319L602 319L611 320L620 320L629 321L638 321L647 321L656 322L665 322L674 322L683 322L692 322L701 322L710 322L719 322L728 322L737 322L746 322L755 322L764 322L773 321L782 321L791 321L800 321L809 320L818 320L827 319L836 319L845 318L854 318L863 317L872 317L881 316L890 316L899 316L908 315L917 315L926 315L935 315L944 314L953 314L961 312L970 310L979 308L988 306L996 303L1005 300L1013 296L1021 292L1028 287L1036 282L1042 276L1049 270L1055 263L1060 256L1065 248L1068 240L1069 231L1069 222L1068 213L1066 204L1062 196L1058 188L1052 181L1046 175L1039 169L1031 165L1023 161L1014 158L1005 157L996 157L987 158L978 159L970 160L961 161L952 160L943 158L934 156L925 153L917 150L909 147L901 143L893 138L886 132L880 125L875 118L870 111L864 104L858 97L851 91L844 86L836 81L829 76L821 71L813 67L805 63L796 61L788 59L779 58L770 58L761 59L752 61L743 63L734 65L726 68L718 72L710 77L703 82L696 88L689 94L682 99L675 105L667 109L659 113L651 117L643 121L634 124L626 127L617 129L608 130L599 130L590 129L581 127L573 124L564 121L556 118L548 114L540 110L532 106L524 101L517 95L510 89L504 83L497 78L489 72L482 68L473 64L465 61L456 58L448 56L439 55L430 53L421 53L412 53L403 55L394 57L386 60L378 64L370 68L362 73L355 78L347 83L340 88L333 93L326 99L319 105L313 112L306 118L299 124L292 129L284 134L276 138L268 142L260 145L251 148L243 150L234 152L225 153L216 154L207 154L198 152L189 150L181 147L172 145L163 143L154 142L145 142L136 143L127 145L119 147L110 149L102 152L93 156L86 160L78 166L71 171L65 178L59 184L53 191L49 199L45 207L43 216L41 225L41 234L42 243L44 252L47 260L51 268L57 275L64 281L71 286L79 290L87 294L95 298L104 301L113 303L121 305L130 307L139 308L148 309L157 310L166 311Z"/><path id="traco" d="M170 312L179 312L188 313L197 313L206 313L215 314L224 314L233 313L242 313L251 313L260 313L269 313L278 313L287 313L296 313L305 313L314 313L323 313L332 313L341 313L350 313L359 312L368 312L377 312L386 312L395 312L404 312L413 313L422 313L431 313L440 313L449 313L458 313L467 314L476 314L485 314L494 315L503 315L512 315L521 316L530 316L539 316L548 317L557 317L566 318L575 318L584 319L593 319L602 319L611 320L620 320L629 321L638 321L647 321L656 322L665 322L674 322L683 322L692 322L701 322L710 322L719 322L728 322L737 322L746 322L755 322L764 322L773 321L782 321L791 321L800 321L809 320L818 320L827 319L836 319L845 318L854 318L863 317L872 317L881 316L890 316L899 316L908 315L917 315L926 315L935 315L944 314L953 314L961 312L970 310L979 308L988 306L996 303L1005 300L1013 296L1021 292L1028 287L1036 282L1042 276L1049 270L1055 263L1060 256L1065 248L1068 240L1069 231L1069 222L1068 213L1066 204L1062 196L1058 188L1052 181L1046 175L1039 169L1031 165L1023 161L1014 158L1005 157L996 157L987 158L978 159L970 160L961 161L952 160L943 158L934 156L925 153L917 150L909 147L901 143L893 138L886 132L880 125L875 118L870 111L864 104L858 97L851 91L844 86L836 81L829 76L821 71L813 67L805 63L796 61L788 59L779 58L770 58L761 59L752 61L743 63L734 65L726 68L718 72L710 77L703 82L696 88L689 94L682 99L675 105L667 109L659 113L651 117L643 121L634 124L626 127L617 129L608 130L599 130L590 129L581 127L573 124L564 121L556 118L548 114L540 110L532 106L524 101L517 95L510 89L504 83L497 78L489 72L482 68L473 64L465 61L456 58L448 56L439 55L430 53L421 53L412 53L403 55L394 57L386 60L378 64L370 68L362 73L355 78L347 83L340 88L333 93L326 99L319 105L313 112L306 118L299 124L292 129L284 134L276 138L268 142L260 145L251 148L243 150L234 152L225 153L216 154L207 154L198 152L189 150L181 147L172 145L163 143L154 142L145 142L136 143L127 145L119 147L110 149L102 152L93 156L86 160L78 166L71 171L65 178L59 184L53 191L49 199L45 207L43 216L41 225L41 234L42 243L44 252L47 260L51 268L57 275L64 281L71 286L79 290L87 294L95 298L104 301L113 303L121 305L130 307L139 308L148 309L157 310L166 311Z"/><path id="feito" d="M170 312L179 312L188 313L197 313L206 313L215 314L224 314L233 313L242 313L251 313L260 313L269 313L278 313L287 313L296 313L305 313L314 313L323 313L332 313L341 313L350 313L359 312L368 312L377 312L386 312L395 312L404 312L413 313L422 313L431 313L440 313L449 313L458 313L467 314L476 314L485 314L494 315L503 315L512 315L521 316L530 316L539 316L548 317L557 317L566 318L575 318L584 319L593 319L602 319L611 320L620 320L629 321L638 321L647 321L656 322L665 322L674 322L683 322L692 322L701 322L710 322L719 322L728 322L737 322L746 322L755 322L764 322L773 321L782 321L791 321L800 321L809 320L818 320L827 319L836 319L845 318L854 318L863 317L872 317L881 316L890 316L899 316L908 315L917 315L926 315L935 315L944 314L953 314L961 312L970 310L979 308L988 306L996 303L1005 300L1013 296L1021 292L1028 287L1036 282L1042 276L1049 270L1055 263L1060 256L1065 248L1068 240L1069 231L1069 222L1068 213L1066 204L1062 196L1058 188L1052 181L1046 175L1039 169L1031 165L1023 161L1014 158L1005 157L996 157L987 158L978 159L970 160L961 161L952 160L943 158L934 156L925 153L917 150L909 147L901 143L893 138L886 132L880 125L875 118L870 111L864 104L858 97L851 91L844 86L836 81L829 76L821 71L813 67L805 63L796 61L788 59L779 58L770 58L761 59L752 61L743 63L734 65L726 68L718 72L710 77L703 82L696 88L689 94L682 99L675 105L667 109L659 113L651 117L643 121L634 124L626 127L617 129L608 130L599 130L590 129L581 127L573 124L564 121L556 118L548 114L540 110L532 106L524 101L517 95L510 89L504 83L497 78L489 72L482 68L473 64L465 61L456 58L448 56L439 55L430 53L421 53L412 53L403 55L394 57L386 60L378 64L370 68L362 73L355 78L347 83L340 88L333 93L326 99L319 105L313 112L306 118L299 124L292 129L284 134L276 138L268 142L260 145L251 148L243 150L234 152L225 153L216 154L207 154L198 152L189 150L181 147L172 145L163 143L154 142L145 142L136 143L127 145L119 147L110 149L102 152L93 156L86 160L78 166L71 171L65 178L59 184L53 191L49 199L45 207L43 216L41 225L41 234L42 243L44 252L47 260L51 268L57 275L64 281L71 286L79 290L87 294L95 298L104 301L113 303L121 305L130 307L139 308L148 309L157 310L166 311Z"/><g id="marcos"><g data-s="420"><circle r="21"/><text y="9">1</text></g><g data-s="610"><circle r="21"/><text y="9">2</text></g><g data-s="862"><circle r="21"/><text y="9">3</text></g><g data-s="1344"><circle r="21"/><text y="9">4</text></g><g data-s="1966"><circle r="21"/><text y="9">5</text></g><g data-s="2190"><circle r="21"/><text y="9">6</text></g></g><g id="carrinho"><circle r="15"/></g><text class="rot" x="60" y="412">Oceano Atlântico</text></svg></div>
+    <ol class="paradas">
+      <li data-s="420"><img src="img/pista-largada.webp" alt="Os quatro carros alinhados na largada, com os faróis refletidos na areia molhada" width="1200" height="640" loading="lazy" decoding="async"><h3>Largada</h3><p>Maré baixa, quatro carros e o Morro do Cristo lá na frente. Neste ponto tudo ainda parece uma boa ideia.</p></li>
+      <li data-s="610"><img src="img/pista-beira.webp" alt="A Guará levantando água na beira do mar" width="1200" height="640" loading="lazy" decoding="async"><h3>Beira d'água</h3><p>Areia molhada agarra mais que qualquer outra. Água segura o carro. A diferença entre as duas é de um metro para a direita.</p></li>
+      <li data-s="862"><img src="img/pista-curva.webp" alt="Dois carros lado a lado na freada da curva, com o morro ao fundo" width="1200" height="640" loading="lazy" decoding="async"><h3>Curva do fim da praia</h3><p>Você chega a 150 por hora, com o morro crescendo no para-brisa. Freie antes. É um conselho.</p></li>
+      <li data-s="1344"><img src="img/pista-dunas.webp" alt="A Guará no ar, saltando uma duna" width="1200" height="640" loading="lazy" decoding="async"><h3>Dunas</h3><p>Três saltos. O primeiro surpreende, o segundo assusta e o terceiro vira hábito.</p></li>
+      <li data-s="1966"><img src="img/pista-costelas.webp" alt="A perua Papagaio saindo do chão nas lombadas de areia" width="1200" height="640" loading="lazy" decoding="async"><h3>Costelas</h3><p>Três lombadas em fila, feitas para testar a suspensão e as obturações.</p></li>
+      <li data-s="2190"><img src="img/pista-restinga.webp" alt="Os carros levantando poeira entre a restinga e as dunas" width="1200" height="640" loading="lazy" decoding="async"><h3>Restinga</h3><p>Mato dos dois lados, curva fechada e a praia de novo. Faltam duas voltas.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="espelho" aria-labelledby="t-espelho">
+  <div class="compara" id="compara" style="--x:50%">
+    <picture><source media="(orientation:portrait)" srcset="img/espelho-com-p.webp"><img src="img/espelho-com.webp" alt="Os três rivais vindo de frente, com carros e faróis refletidos na areia molhada" width="1600" height="800" loading="lazy" decoding="async"></picture>
+    <picture class="sem"><source media="(orientation:portrait)" srcset="img/espelho-sem-p.webp"><img src="img/espelho-sem.webp" alt="A mesma cena sem o reflexo" width="1600" height="800" loading="lazy" decoding="async"></picture>
+    <input type="range" min="0" max="100" value="50" aria-label="Arraste para comparar a areia sem e com espelho">
+    <i aria-hidden="true"></i>
+  </div>
+  <div class="legenda"><h2 id="t-espelho">A areia molhada devolve tudo</h2><p>No nível Ultra a cena é desenhada duas vezes: uma para você e outra para a praia. Arraste para ver a diferença. Celular mais simples usa o reflexo do céu, que já engana bem.</p></div>
+</section>
+
+<section id="salto" aria-labelledby="t-salto">
+  <div class="voo"><canvas id="quadros" width="960" height="402" role="img" aria-label="A Guará saltando uma duna em câmera lenta"></canvas></div>
+  <input id="tempo" type="range" min="0" max="1000" value="400" aria-label="Posição do salto">
+  <div class="legenda"><h2 id="t-salto">Segure a Guará no ar</h2><p>Os engenheiros foram claros: ela não deveria sair do chão. Arraste a barra. Ela só desce quando você deixar.</p></div>
+</section>
+
+<section id="dirige" aria-labelledby="t-dirige">
+  <h2 id="t-dirige">Como se dirige</h2>
+  <div class="modos">
+    <div><h3>No celular</h3><dl><dt>Virar</dt><dd>Volante à esquerda</dd><dt>Acelerar e frear</dt><dd>Pedais à direita</dd><dt>Freio de mão</dt><dd>Botão Mão</dd><dt>Câmera</dt><dd>Botão no alto</dd></dl><p>Deitado, o celular mostra mais pista. Dá para deixar o acelerador no automático.</p></div>
+    <div><h3>No teclado</h3><dl><dt>Virar</dt><dd><kbd>A</kbd> <kbd>D</kbd> ou setas</dd><dt>Acelerar e frear</dt><dd><kbd>W</kbd> <kbd>S</kbd> ou setas</dd><dt>Freio de mão</dt><dd><kbd>Espaço</kbd></dd><dt>Câmera</dt><dd><kbd>V</kbd></dd></dl><p>Atolou? <kbd>R</kbd> devolve o carro à pista. A dignidade, não.</p></div>
+    <div><h3>No controle</h3><dl><dt>Virar</dt><dd>Alavanca esquerda</dd><dt>Acelerar e frear</dt><dd>Gatilhos</dd><dt>Freio de mão</dt><dd>Botão B</dd><dt>Câmera</dt><dd>Botão Y</dd></dl><p>Conecte antes de abrir o jogo ou aperte qualquer botão para ele aparecer.</p></div>
+  </div>
+  <p class="nota">Roda em navegador atualizado com 3D ligado. O modo Auto escolhe a qualidade sozinho. Se travar, use Leve.</p>
+</section>
+
+<section id="fim" aria-label="Jogar">
+  <picture><source media="(orientation:portrait)" srcset="img/fim-p.webp"><img src="img/fim.webp" alt="A Guará parada na beira do mar, de costas, inteira refletida na areia molhada" width="1600" height="900" loading="lazy" decoding="async"></picture>
+  <div><p class="frase">O protetor solar fica por sua conta.</p><a class="b cheio" href="jogar/">Jogar agora</a><button class="b vazado" id="mandar">Mandar para alguém</button><p class="mini" id="mandou" role="status"></p></div>
+</section>
+</main>
+
+<footer>
+  <p>Pista, carros, pilotos e patrocinadores são inventados. O jogo não tem ligação com a Prefeitura de Guaratuba.</p>
+  <p>As imagens e o trailer saíram do próprio jogo. A narração usa voz sintética, sem imitar nenhuma pessoa real. <a href="https://github.com/drsdionatas/GuaratubaRally-vitrine">Código no GitHub</a></p>
+  <p>© 2026 Guaratuba Rally, por <a href="https://instagram.com/drsdionatas">@drsdionatas</a></p>
+</footer>
+<script>const CARROS=[{"nome": "Guará", "papel": "Picape. Esta é a sua.", "texto": "Tem a aerodinâmica de um guarda-roupa e a delicadeza de uma bigorna. Leva o nome da ave vermelha do litoral, que voa bem melhor."}, {"nome": "Siri-Azul", "papel": "Picape. O mais rápido dos três rivais.", "texto": "Não freia. Nunca freou. Na areia fofa anda de lado, como todo siri, e chama isso de técnica."}, {"nome": "Papagaio", "papel": "Perua. Fica no seu retrovisor até deixar de ficar.", "texto": "Fala muito e corre mais. Leva estepe no teto porque já aprendeu, e bagagem porque não aprendeu tudo."}, {"nome": "Bem-te-vi", "papel": "Perua. O mais lento dos três.", "texto": "Isso nunca impediu ninguém de bater. Aparece pintado de amarelo, para você ter tempo de se arrepender."}];</script>
+<script src="site/pagina.js?v=1"></script>
+</body>
 </html>

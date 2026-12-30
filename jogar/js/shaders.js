@@ -158,16 +158,25 @@ void main(){
   vW=vec3(p.x,hAt(p),p.y);gl_Position=uVP*vec4(vW,1.);
 }`;
 SH.terrFS = SH.frame + SH.sea + SH.light + SH.carAO + `
-uniform sampler2D uG,uS1,uS2,uSS,uFoam; uniform vec4 uWorld;
+uniform sampler2D uG,uS1,uS2,uSS,uFoam; uniform vec4 uWorld; uniform vec4 uEsp; // espelho ligado, reforço, duração da película (s), película fixa
+#if defined(ESPELHO)&&!defined(REFLETIDA)
+uniform sampler2D uMir,uMirD; uniform mat4 uMirVP;
+#endif
+#if defined(ESPELHO)||defined(REFLETIDA)
+uniform vec4 uPl; // plano da praia molhada
+#endif
 in vec3 vW; out vec4 o;
 void main(){
+#ifdef REFLETIDA
+  if(dot(vW,uPl.xyz)+uPl.w<.30)discard;
+#endif
   vec2 p=vW.xz;vec3 V=uCam.xyz-vW;float D=length(V);V/=D;float h=vW.y;
   vec4 g=texture(uG,(p-uWorld.xy)*uWorld.zw);
   float n1=texture(uSS,p*.0231).b,n2=texture(uSS,p*.107+.3).b,gr=texture(uSS,p*.83).b;
   float up=shoreZ(p.x)-p.y; // distância praia adentro
   // --- água na praia
   vec4 sw=vec4(0.,0.,99.,.5);if(h<1.4&&up<70.)sw=swash(p.x,h+(n2-.5)*.012,uCam.w);
-  float cov=smoothstep(-.004,.010,sw.x-h),film=h<1.2?max(cov,exp(-sw.z/2.1)):0.;
+  float cov=smoothstep(-.004,.010,sw.x-h),film=h<1.2?max(cov,exp(-sw.z/uEsp.z)):0.;if(up<70.)film=max(film,uEsp.w*smoothstep(.92,.50,h+(n1-.5)*.20)*(mix(.62,.90,uEsp.y)+mix(.38,.10,uEsp.y)*smoothstep(.36,.60,n1*.6+n2*.4)));
   float damp=1.-smoothstep(.50,.98,h+(n1-.5)*.34+(n2-.5)*.10);if(up>70.)damp=0.;
   // --- pesos dos relevos
   float d=g.z,ad=abs(d),beach=smoothstep(82.,64.,up);
@@ -220,7 +229,20 @@ void main(){
     vec3 M=normalize(vec3(-g.x*.9+rip.x,1.,-g.y*.9+rip.y));float mv=max(dot(M,V),.02);vec3 R=reflect(-V,M);R.y=abs(R.y);
     float F=(.02+.98*pow5(1.-mv)*(1.-ro*.75))*mix(.55,1.,film)*smoothstep(.0,.35,wet);
     vec3 e=film>.35?envSharp(R):envMap(R,ro*.8);
+#if defined(ESPELHO)&&!defined(REFLETIDA)
+    float mk=uEsp.x*smoothstep(.34,.12,abs(dot(vW,uPl.xyz)+uPl.w));
+    if(mk>.0&&film>.05){
+      vec2 u0=gl_FragCoord.xy*uRes.zw;float zp=1./gl_FragCoord.w,Tq=clamp(D*(linD(textureLod(uMirD,u0,0.).r)/zp-1.),.03,70.);
+      for(int k=0;k<2;k++){vec4 q=uMirVP*vec4(vW+R*Tq,1.);u0=clamp(q.xy/q.w*.5+.5,.002,.998);Tq=clamp(D*(linD(textureLod(uMirD,u0,0.).r)/zp-1.),.03,70.);}
+      float rm=ro*(1.-.8*uEsp.y),bl=clamp(log2(1.+rm*Tq/(D+Tq)*uRes.y*.50),0.,6.);
+      vec2 eg=smoothstep(vec2(0.),vec2(.03),u0)*smoothstep(vec2(0.),vec2(.03),1.-u0);
+      // borrão alongado na vertical, como em piso molhado visto de raspão
+      vec3 m=vec3(0.);float ws=0.;for(int k=-2;k<=2;k++){float f=float(k),w=exp(-f*f*.38);m+=w*min(textureLod(uMir,clamp(u0+vec2(0.,f*1.35*exp2(bl)*uRes.w),.002,.998),bl).rgb,vec3(3.));ws+=w;}
+      e=mix(e,m/ws,mk*eg.x*eg.y*smoothstep(.05,.30,film));
+    }else
+#endif
     if(film>.12&&D<120.){vec4 r=trace(vW+vec3(0.,.02,0.),R,ro*5.);e=mix(e,r.rgb,r.a*smoothstep(.12,.5,film));}
+    F=mix(F,1.,uEsp.y*.62*smoothstep(.2,.8,film));
     vec3 H=normalize(L+V);float a=max(ro*ro,.012);
     c=c*(1.-F)+e*F*mix(ca,1.,.35)+uSunE.rgb*sh*nl*min(ggx(max(dot(M,H),0.),a)*visG(nl,mv,a),18.)*(.02+.98*pow5(1.-max(dot(V,H),0.)))*smoothstep(.1,.6,wet);
   }
@@ -515,6 +537,17 @@ void main(){vec2 q=vU*2.-1.;float r=length(q);if(r>1.)discard;float k=vX.w,al=vK
   c=fogIt(c,vW);o=vec4(c*a,a);}`;
 // ============================================================ PÓS
 SH.fsVS = `out vec2 vU;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vU=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+// profundidade de campo (só no trailer): junta amostras cujo próprio borrão alcança o ponto
+SH.dofFS = SH.frame + `in vec2 vU;out vec4 o;uniform sampler2D uT,uD;uniform vec4 uP; // foco (m), abertura (px no infinito), raio máximo (px), pontos
+float lz(float z){float n=uMisc.x,f=uMisc.y;return 2.*n*f/(f+n-(z*2.-1.)*(f-n));}
+float cc(float z){return clamp(uP.y*(1.-uP.x/max(z,.02)),-uP.z,uP.z);}
+void main(){vec3 c0=texture(uT,vU).rgb;float z0=lz(textureLod(uD,vU,0.).r),r0=abs(cc(z0)),N=uP.w,a=ign(gl_FragCoord.xy)*6.2831853;vec3 s=c0;float w0=1.,fg=0.;
+  for(float i=0.;i<N;i++){float r=sqrt((i+.5)/N)*uP.z,g=i*2.399963+a*.15;vec2 u=vU+vec2(cos(g),sin(g))*r*uRes.zw;float z=lz(textureLod(uD,u,0.).r),k=abs(cc(z));vec3 c=textureLod(uT,u,clamp(log2(max(min(k,uP.z)*.40,1.)),0.,2.6)).rgb;
+    float w=smoothstep(r-1.2,r+1.2,k);if(z>z0*1.01)w=min(w,smoothstep(r-1.2,r+1.2,r0));else if(z<z0*.97)fg+=w;w*=1.+min(max(c.r,max(c.g,c.b)),3.)*2.2;s+=c*w;w0+=w;}
+  o=vec4(s/w0,max(r0,min(fg/N*3.,1.)*uP.z*.5));}`;
+SH.dofMix = SH.frame + `in vec2 vU;out vec4 o;uniform sampler2D uT,uD,uB;uniform vec4 uP;
+float lz(float z){float n=uMisc.x,f=uMisc.y;return 2.*n*f/(f+n-(z*2.-1.)*(f-n));}
+void main(){vec4 c=textureLod(uT,vU,0.),b=texture(uB,vU);float r=abs(clamp(uP.y*(1.-uP.x/max(lz(textureLod(uD,vU,0.).r),.02)),-uP.z,uP.z));o=vec4(mix(c.rgb,b.rgb,smoothstep(.7,2.3,max(r,min(b.a,uP.z)*step(1.6,b.a)*.9))),c.a);}`;
 SH.downFS = `in vec2 vU;out vec4 o;uniform sampler2D uT;uniform vec4 uP;
 void main(){vec2 h=uP.xy;vec3 a=texture(uT,vU).rgb*4.;a+=texture(uT,vU+h*vec2(-1.,-1.)).rgb+texture(uT,vU+h*vec2(1.,-1.)).rgb+texture(uT,vU+h*vec2(-1.,1.)).rgb+texture(uT,vU+h).rgb;a/=8.;
   if(uP.z>.5){float l=max(a.r,max(a.g,a.b));a*=smoothstep(.10,.55,l)*.85+.15;a=min(a,vec3(4.));}o=vec4(a,1.);}`;

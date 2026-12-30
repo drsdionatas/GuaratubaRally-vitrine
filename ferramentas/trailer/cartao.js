@@ -1,0 +1,5 @@
+const { chromium } = require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']});const p=await b.newPage({viewport:{width:1280,height:536}});const css=fs.readFileSync(__dirname+'/../../jogar/fontes.css','utf8');
+await p.setContent(`<style>${css}*{margin:0;box-sizing:border-box}body{width:1280px;height:536px;background:linear-gradient(180deg,#0b2230 0%,#1d4a62 54%,#9db4bb 55.6%,#23475a 56.2%,#0b2230 100%);color:#f8f4ea;font-family:RCond;overflow:hidden}
+.t{position:absolute;left:0;right:0;text-align:center;font:italic 800 150px/1 RCond;letter-spacing:-.012em}.a{top:142px}.r{top:318px;transform:scaleY(-1);filter:blur(5px);opacity:.30}.u{position:absolute;left:0;right:0;bottom:44px;text-align:center;font:700 50px/1 RCond;color:#ffd15c}</style>
+<div class="t a">Jogue de graça</div><div class="t r">Jogue de graça</div><div class="u">drsdionatas.github.io/GuaratubaRally-vitrine</div>`);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:'cartao.png'});await b.close();})();

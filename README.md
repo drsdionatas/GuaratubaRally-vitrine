@@ -1,10 +1,11 @@
-<p align="center"><a href="https://drsdionatas.github.io/GuaratubaRally-vitrine/jogar/"><img src="img/capa.webp" alt="Guaratuba Rally: a picape vermelha Guará e a azul Siri-Azul lado a lado na areia molhada, com o Morro do Cristo ao fundo" width="820"></a></p>
+<p align="center"><a href="https://drsdionatas.github.io/GuaratubaRally-vitrine/"><img src="img/og.jpg" alt="Guaratuba Rally: quatro 4x4 de faróis acesos na areia molhada, com o nome do jogo atrás deles" width="820"></a></p>
 
 # Guaratuba Rally
 
 Jogo 3D de rali na areia, para jogar no navegador do computador ou do celular. Quatro 4x4, uma pista de 2,3 km e a Praia do Brejatuba, em Guaratuba, litoral do Paraná: beira d'água, dunas com saltos e restinga.
 
-- **Jogar no navegador:** https://drsdionatas.github.io/GuaratubaRally-vitrine/jogar/
+- **Conhecer e ver o trailer:** https://drsdionatas.github.io/GuaratubaRally-vitrine/
+- **Jogar direto:** https://drsdionatas.github.io/GuaratubaRally-vitrine/jogar/
 
 ## Controles
 
@@ -21,21 +22,24 @@ No celular dá para ligar o acelerador automático no menu. Deitado, a visão da
 
 ## Gráficos
 
-O modo Auto escolhe a qualidade e ajusta a resolução sozinho. Se travar, use Leve. Em Alto e Ultra, a areia molhada reflete a cena com traçado de raios na tela.
+O modo Auto escolhe a qualidade e ajusta a resolução sozinho. Se travar, use Leve. A areia molhada reflete o céu em todos os níveis. Em Alto ela reflete também os carros, com traçado de raios na tela. No Ultra a cena é desenhada uma segunda vez, vista de baixo, e a praia vira espelho.
 
 O motor 3D foi escrito para este jogo em JavaScript e WebGL 2, sem bibliotecas. Céu, nuvens, Serra do Mar, areia, ondas e espuma foram calculados pelos programas da pasta `ferramentas/`, e o som é gerado na hora.
+
+## Trailer
+
+Um minuto e vinte e dois segundos, desenhados quadro a quadro pelo motor do jogo. Trilha, impactos e motores foram gerados por programa. A narração usa voz sintética e não imita nenhuma pessoa real. O roteiro e as cenas estão em `ferramentas/trailer/`.
 
 ## Rodar no seu computador
 
 ```
-cd jogar
 python3 -m http.server 8000
 ```
 
-Depois abra http://localhost:8000. Abrir o arquivo direto, sem servidor, não funciona: o navegador bloqueia as imagens.
+Na pasta do projeto, rode o comando e abra http://localhost:8000. Abrir o arquivo direto, sem servidor, não funciona: o navegador bloqueia as imagens.
 
 ## Avisos
 
 Pista, carros, equipes e patrocinadores são inventados. O jogo não tem ligação com a Prefeitura de Guaratuba.
 
-Fontes Roboto e Anton, sob a licença SIL Open Font (textos em `jogar/licencas/`).
+Fontes Roboto, Anton e Bitter, sob a licença SIL Open Font (textos em `jogar/licencas/` e `site/`).
