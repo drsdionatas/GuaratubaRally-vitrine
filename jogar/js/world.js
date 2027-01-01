@@ -116,22 +116,22 @@ const Terrain = {
   init() {
     const { NX, NZ } = W; this.tH = GLX.tex(NX, NZ, gl.R32F, gl.RED, gl.FLOAT, W.H, { near: true });
     this.tHs = GLX.tex(NX, NZ, gl.R16F, gl.RED, gl.FLOAT, W.H, {}); this.tG = GLX.tex(NX, NZ, gl.RGBA16F, gl.RGBA, gl.FLOAT, W.ground, { mip: GLX.hdr, aniso: 4 }); W.ground = null;
-    this.world = [W.X0, W.Z0, 1 / W.SX, 1 / W.SZ]; this.grid(32); },
+    Rut.init(); this.world = [W.X0, W.Z0, 1 / W.SX, 1 / W.SZ]; this.grid(32); },
   // malha do bloco: 16 (leve) ou 32 células por lado
   grid(n) {
     if (n === this.n) return; const p = [], I = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) p.push(i / n, 0, j / n);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; if ((i + j) & 1) I.push(a, c, b, b, c, d); else I.push(a, c, d, a, d, b); }
-    this.n = n; const v = this.vao = gl.createVertexArray(), vb = GLX.buf(new Float32Array(p)), ib = GLX.buf(new Uint16Array(I), gl.ELEMENT_ARRAY_BUFFER); this.count = I.length; this.inst = gl.createBuffer(); this.data = new Float32Array(4 * 700);
+    this.n = n; const v = this.vao = gl.createVertexArray(), vb = GLX.buf(new Float32Array(p)), ib = GLX.buf(new Uint16Array(I), gl.ELEMENT_ARRAY_BUFFER); this.count = I.length; this.inst = gl.createBuffer(); this.data = new Float32Array(4 * 1100);
     gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, this.inst); gl.bufferData(gl.ARRAY_BUFFER, this.data.byteLength, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.FLOAT, false, 16, 0); gl.vertexAttribDivisor(5, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bindVertexArray(null);
   },
   select(cam, F, R0) {
     let k = 0; const D = this.data, cx = cam[0], cz = cam[2], R = L => R0 * (1 << L);
     const rec = (x, z, s, L) => {
-      const d = Math.max(Math.max(x - cx, cx - x - s, 0), Math.max(z - cz, cz - z - s, 0)); const mx = x + s / 2, mz = z + s / 2, my = W.h(mx, mz); if (!inFrustum(F, mx, my, mz, s * .71 + 14 + (L > 3 ? 20 : 0))) return;
+      const d = Math.max(Math.max(x - cx, cx - x - s, 0), Math.max(z - cz, cz - z - s, 0)); const mx = x + s / 2, mz = z + s / 2, my = W.h(mx, mz); if (!inFrustum(F, mx, my, mz, s * .71 + 14 + (L > 5 ? 20 : 0))) return;
       if (L > 0 && d < R(L - 1)) { const h = s / 2; rec(x, z, h, L - 1); rec(x + h, z, h, L - 1); rec(x, z + h, h, L - 1); rec(x + h, z + h, h, L - 1); return; }
-      if (k < 700) { D[k * 4] = x; D[k * 4 + 1] = z; D[k * 4 + 2] = s; D[k * 4 + 3] = L; k++; }
+      if (k < 1100) { D[k * 4] = x; D[k * 4 + 1] = z; D[k * 4 + 2] = s; D[k * 4 + 3] = L; k++; }
     };
-    rec(-6144, -5816, 6144, 9); rec(0, -5816, 6144, 9);
+    rec(-6144, -5816, 6144, 11); rec(0, -5816, 6144, 11); // 2 níveis extras: células de 9 a 19 cm perto da câmera
     this.k = k; gl.bindBuffer(gl.ARRAY_BUFFER, this.inst); gl.bufferSubData(gl.ARRAY_BUFFER, 0, D, 0, k * 4);
   },
   draw() { gl.bindVertexArray(this.vao); gl.drawElementsInstanced(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0, this.k); G.stat.d++; G.stat.t += this.count / 3 * this.k; }

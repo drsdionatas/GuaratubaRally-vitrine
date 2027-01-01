@@ -144,7 +144,12 @@ SH.carAO = `
 float carAO(vec3 P){float a=1.;for(int i=0;i<4;i++){vec4 c=uCar[i];vec2 q=P.xz-c.xz;if(dot(q,q)>20.)continue;float s=sin(c.w),k=cos(c.w);q=vec2(q.x*k-q.y*s,q.x*s+q.y*k);vec2 e=abs(q)-vec2(2.05,.74);float d=length(max(e,0.))+min(max(e.x,e.y),0.),h=max(uCarB[i].x,0.);a*=1.-.86*smoothstep(.62+h*.8,-.42,d)*exp(-h*.9);}return a;}
 `;
 // ============================================================ TERRENO
-SH.terrVS = SH.frame + `
+SH.rut = `
+uniform highp sampler2D uRut; uniform vec4 uRw; // sulcos: janela de 128 m com endereço circular; centro x, z
+float rutJ(vec2 p){vec2 e=abs(p-uRw.xy);return 1.-smoothstep(40.,47.,max(e.x,e.y));}
+float rutV(vec2 p){return textureLod(uRut,p/128.,0.).r*rutJ(p)*(1.-smoothstep(11.,23.,max(abs(p.x-uCam.x),abs(p.y-uCam.z))));}
+`;
+SH.terrVS = SH.frame + SH.rut + `
 in vec3 aP; in vec4 iA; // iA: x0,z0,tamanho,nível
 uniform highp sampler2D uH; uniform vec4 uWorld; uniform vec4 uLod; // alcance base, células por lado
 out vec3 vW;
@@ -155,9 +160,9 @@ void main(){
   float d=max(abs(p.x-uCam.x),abs(p.y-uCam.z));
   float k=clamp((d/R-.68)/.27,0.,1.);vec2 g=aP.xz*uLod.y;p-=fract(g*.5)*2.*cell*k;
   float k2=clamp((d/(2.*R)-.68)/.27,0.,1.);g=(p-iA.xy)/cell*.5;p-=fract(g*.5)*2.*cell*2.*k2*step(.999,k);
-  vW=vec3(p.x,hAt(p),p.y);gl_Position=uVP*vec4(vW,1.);
+  vW=vec3(p.x,hAt(p)+rutV(p),p.y);gl_Position=uVP*vec4(vW,1.);
 }`;
-SH.terrFS = SH.frame + SH.sea + SH.light + SH.carAO + `
+SH.terrFS = SH.frame + SH.sea + SH.light + SH.carAO + SH.rut + `
 uniform sampler2D uG,uS1,uS2,uSS,uFoam; uniform vec4 uWorld; uniform vec4 uEsp; // espelho ligado, reforço, duração da película (s), película fixa
 #if defined(ESPELHO)&&!defined(REFLETIDA)
 uniform sampler2D uMir,uMirD; uniform mat4 uMirVP;
@@ -177,7 +182,16 @@ void main(){
   // --- água na praia
   vec4 sw=vec4(0.,0.,99.,.5);if(h<1.4&&up<70.)sw=swash(p.x,h+(n2-.5)*.012,uCam.w);
   float cov=smoothstep(-.004,.010,sw.x-h),film=h<1.2?max(cov,exp(-sw.z/uEsp.z)):0.;if(up<70.)film=max(film,uEsp.w*smoothstep(.92,.50,h+(n1-.5)*.20)*(mix(.62,.90,uEsp.y)+mix(.38,.10,uEsp.y)*smoothstep(.36,.60,n1*.6+n2*.4)));
+  // --- sulcos gravados pelos carros: altura, inclinação e sombra própria
+  float ru=0.,ruD=0.,ruA=0.,ruS=1.;vec2 ruG=vec2(0.);
+  if(D<62.){ruA=rutJ(p)*smoothstep(62.,40.,D);if(ruA>0.){
+    const float E=.0009766;vec2 q=p/128.;ru=textureLod(uRut,q,0.).r;
+    ruG=vec2(textureLod(uRut,q+vec2(E,0.),0.).r-textureLod(uRut,q-vec2(E,0.),0.).r,textureLod(uRut,q+vec2(0.,E),0.).r-textureLod(uRut,q-vec2(0.,E),0.).r)*4.*ruA;
+    ruD=clamp(-ru*9.,0.,1.)*ruA;
+    if(D<38.){vec2 l=uSun.xz/max(uSun.y,.2);for(int k=1;k<5;k++){float y=.035*float(k);ruS=min(ruS,1.-smoothstep(.0,.022,textureLod(uRut,(p+l*y)/128.,0.).r-ru-y));}ruS=mix(1.,ruS,.8*ruA);}
+  }}
   float damp=1.-smoothstep(.50,.98,h+(n1-.5)*.34+(n2-.5)*.10);if(up>70.)damp=0.;
+  film=max(film,.85*ruD*smoothstep(.35,.8,damp)*smoothstep(1.02,.72,h)); // a água brota no fundo do sulco
   // --- pesos dos relevos
   float d=g.z,ad=abs(d),beach=smoothstep(82.,64.,up);
   float trk=1.-smoothstep(4.6,9.5,ad+(n1-.5)*4.);
@@ -202,12 +216,13 @@ void main(){
     float k=trk*(1.-damp*.45)*smoothstep(150.,60.,D);s-=lat*ws*-1.*k;rt=min(rt,1.)*k;
     float lump=(texture(uS1,p/2.7).r-.5)*rt*.55;s+=lat*lump;
   }
-  s*=1.-.90*film;s*=1.-.62*damp;
+  s*=1.-.90*film;s*=1.-.62*damp;s*=1.-.35*ruD;
+  s-=ruG*(1.-.55*film);ao*=1.-.42*ruD;sv*=ruS;
   vec3 N=normalize(vec3(-g.x+s.x,1.,-g.y+s.y));
-  sv=mix(sv,1.,film);
+  sv=mix(sv,ruS,film);
   // --- cor da areia
   vec3 dry=mix(vec3(.628,.508,.358),vec3(.515,.402,.270),smoothstep(.25,.8,n1*.6+n2*.4))*(.84+.32*gr);
-  dry*=1.-.10*rt;
+  dry*=1.-.10*rt;dry*=mix(1.,.80,ruD);dry*=1.+.10*clamp(ru*18.,0.,1.)*ruA;
   float wet=max(damp*.62,film);vec3 alb=dry*mix(vec3(1.),vec3(.40,.385,.37),wet);
   // conchas e detritos na linha da maré
   float lit=smoothstep(.80,.845,texture(uSS,p*.41+.7).b)*smoothstep(.55,.72,h)*smoothstep(1.05,.85,h)*step(up,70.);alb=mix(alb,vec3(.10,.08,.05),lit*.55*smoothstep(60.,20.,D));
@@ -499,7 +514,7 @@ void main(){
 #endif
 }`;
 // ============================================================ MARCAS DE PNEU (multiplicam a areia)
-SH.trkVS = SH.frame + `in vec3 aP;in vec4 aN;in vec4 aUV;out vec3 vW;out vec4 vU;out vec4 vK;void main(){vW=aP;vU=aUV;vK=aN;vec4 c=uVP*vec4(aP,1.);c.z-=.00035*c.w+.0006;gl_Position=c;}`;
+SH.trkVS = SH.frame + SH.rut + `in vec3 aP;in vec4 aN;in vec4 aUV;out vec3 vW;out vec4 vU;out vec4 vK;void main(){vW=aP;vec2 rc=aP.xz-vec2(aN.y,-aN.x)*.185*aUV.x;vW.y+=min(rutV(rc),0.);vU=aUV;vK=aN;vec4 c=uVP*vec4(vW,1.);c.z-=.00035*c.w+.0006;gl_Position=c;}`;
 SH.trkFS = SH.frame + `in vec3 vW;in vec4 vU;in vec4 vK;out vec4 o;
 void main(){float u=vU.x,v=vU.y,a=vU.z,wet=vU.w;float D=distance(uCam.xyz,vW);
   float lug=smoothstep(.25,.6,abs(fract(v*4.2+abs(u)*.55)-.5)*2.)*smoothstep(.88,.66,abs(u));

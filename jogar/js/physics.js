@@ -43,20 +43,20 @@ class Vehicle {
     const cs = Math.cos(this.st), ss = Math.sin(this.st), Iw = 3.2 + .16 * rt * rt / 4; let on = 0, comp = [0, 0, 0, 0]; const oF = (this.wh[0].om + this.wh[1].om) / 2, oR = (this.wh[2].om + this.wh[3].om) / 2; this.slipMax = 0;
     for (const w of this.wh) {
       const r0 = v3.add(v3.add(v3.mul(X, w.lx), v3.mul(Z, w.lz)), v3.mul(U, -.37)), x = p[0] + r0[0], y = p[1] + r0[1], z = p[2] + r0[2]; const fr = w.k < 2; w.steer = fr ? this.st : 0;
-      const e = .20, hx = X[0] * e, hz = X[2] * e; let h = W.h(x, z); h = Math.max(h, W.h(x + hx, z + hz) - .049, W.h(x - hx, z - hz) - .049); w.h = h; const n = W.nor(x, z);
+      const e = .20, hx = X[0] * e, hz = X[2] * e; let h = W.h(x, z); h = Math.max(h, W.h(x + hx, z + hz) - .049, W.h(x - hx, z - hz) - .049); w.h = h; w.ro = (w.ro || 0) + ((w.rt || 0) - (w.ro || 0)) * Math.min(1, 24 * dt); h += w.ro; const n = W.nor(x, z);
       let u = (CAR.R / Math.max(n[1], .5) - (y - h)) / Math.max(U[1], .35); const bot = u > PH.bump ? u - PH.bump : 0; let on_ = u > -PH.droop && U[1] > .2; u = clamp(u, -PH.droop, PH.bump); const du = clamp((u - w.u) / dt, -5, 5); w.u = u; w.p = [x, h, z]; w.n = n;
       if (!on_) { w.on = false; w.N = 0; w.piso = PISO.ar; w.slip = 0; w.om += (Td - (fr ? brk * 3000 : brk * 2100 + C.hb * 4200) * Math.sign(w.om) * Math.min(1, Math.abs(w.om) / 3)) / Iw * dt; w.om += ((fr ? oF : oR) - w.om) * .1; w.spin += w.om * dt; continue; }
       let N = PH.k * (u + PH.pre) + (du > 0 ? PH.cb : PH.cr) * du + bot * 190000; const pr = this.wh[w.k ^ 1].u; N += (u - pr) * (fr ? 9000 : 6500); N = clamp(N, 0, 52000); w.on = true; w.N = N; on++; if (bot > .02 && du > 1.2) this.land = Math.max(this.land, Math.min(1, du * .25));
-      const wd = w.wd = W.water(x, z, h, t), P = w.piso = pisoAt(x, z, h, t, wd);
+      const wd = w.wd = W.water(x, z, w.h, t), P = w.piso = pisoAt(x, z, w.h, t, wd);
       // eixos no plano de contato
       let f = fr ? [X[0] * cs + Z[0] * ss, X[1] * cs + Z[1] * ss, X[2] * cs + Z[2] * ss] : X; f = v3.norm(v3.mad(f, n, -v3.dot(f, n))); const s = v3.cross(f, n); const rc = [x - p[0] - n[0] * CAR.R, y + u * U[1] - p[1] - n[1] * CAR.R, z - p[2] - n[2] * CAR.R];
       const vc = v3.add(v, v3.cross(W3, rc)), vl = v3.dot(vc, f), vt = v3.dot(vc, s), av = Math.abs(vl);
       // torque de freio e tração
       let Tb = fr ? brk * 3000 : brk * 2100 + (C.hb ? 4600 : 0); w.om += Td * (fr ? .94 : 1.06) / Iw * dt; const bd = Tb / Iw * dt; if (!C.hb || fr) { if (Math.abs(w.om) * CAR.R < av * .80) Tb = 0; } if (Tb) w.om = Math.abs(w.om) <= bd ? 0 : w.om - Math.sign(w.om) * bd;
-      const sv = w.om * CAR.R - vl, ka = sv / Math.max(av, 3.2) / P.kp, al = Math.atan2(vt, Math.max(av, 2.2)) / P.ap, ro = Math.hypot(ka, al) + 1e-6, cur = ro < 1 ? ro * (2 - ro) : 1 - .16 * Math.min(1, (ro - 1) / 2.2); let mu = P.mu * this.grip * (1 - .06 * (N / 4540 - 1)); if (fr) mu *= 1.0; else mu *= C.hb ? .72 : 1.02;
+      const sv = w.om * CAR.R - vl, ka = sv / Math.max(av, 3.2) / P.kp, al = Math.atan2(vt, Math.max(av, 2.2)) / P.ap, ro = Math.hypot(ka, al) + 1e-6, cur = ro < 1 ? ro * (2 - ro) : 1 - .16 * Math.min(1, (ro - 1) / 2.2); let mu = P.mu * this.grip * (1 - .06 * (N / 4540 - 1)); mu *= 1 + .05 * (w.trilho || 0); /* areia já compactada segura mais */ if (fr) mu *= 1.0; else mu *= C.hb ? .72 : 1.02;
       let Fx = mu * N * cur * ka / ro, Fy = -mu * N * cur * al / ro; const lx = Math.abs(sv) / (dt * (CAR.R * CAR.R / Iw + 4 / m)) * .8, ly = Math.abs(vt) * m / 4 / dt * .55; Fx = clamp(Fx, -lx, lx); Fy = clamp(Fy, -ly, ly);
       w.om -= Fx * CAR.R / Iw * dt; w.om += ((fr ? oF : oR) - w.om) * .12 + ((oF + oR) / 2 - w.om) * .05; w.spin += w.om * dt; w.slip = Math.min(3, Math.hypot(sv, vt)); this.slipMax = Math.max(this.slipMax, w.slip);
-      const rr = -(P.r0 + P.r1 * av) * N * clamp(vl / .6, -1, 1) - wd * 430 * vl * Math.min(1, .4 + av * .04) - (P === PISO.fofa ? .012 * N * Math.min(2, w.slip) * Math.sign(vl) : 0);
+      const rr = -(P.r0 * (1 - .22 * (w.trilho || 0)) + P.r1 * av) * N * clamp(vl / .6, -1, 1) - wd * 430 * vl * Math.min(1, .4 + av * .04) - (P === PISO.fofa ? .012 * N * Math.min(2, w.slip) * Math.sign(vl) : 0);
       const T3 = v3.add(v3.add(v3.mul(f, Fx + rr), v3.mul(s, Fy)), v3.mul(n, N)); F = v3.add(F, T3); const rm = [rc[0], rc[1] + .16, rc[2]]; M = v3.add(M, v3.cross(rm, T3)); // braço reduzido: menos capotamento
     }
     this.on = on; // aerodinâmica e amortecimentos

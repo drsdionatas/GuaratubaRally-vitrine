@@ -72,7 +72,7 @@ const R = {
     const VP = m4.mul(P, m4.view(mc.p, mc.R, mc.U, mc.F)), FR = mc.fr = frustum(VP), ck = G.cockpit; mc.VP = VP; this.pl = L; this.mirVP = VP; this.frame(4, VP, mc); this.bindSlot(4);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.mir.f); gl.viewport(0, 0, this.mir.w, this.mir.h); gl.clearColor(0, 0, 0, 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.frontFace(gl.CW); G.cockpit = false;
     const C = this.common(), t = this.tex; for (const f of this.opaque) f(mc, FR, C);
-    Terrain.select(mc.p, FR, this.q.lod); gl.disable(gl.CULL_FACE); GLX.use(this.P.terrR, Object.assign({ uH: Terrain.tH, uG: Terrain.tG, uS1: t.s1, uS2: t.s2, uWorld: Terrain.world, uLod: [this.q.lod, Terrain.n, 0, 0], uPl: L, uEsp: [0, 0, this.brilho()[2], 0] }, C)); Terrain.draw();
+    Terrain.select(mc.p, FR, this.q.lod / 4); gl.disable(gl.CULL_FACE); GLX.use(this.P.terrR, Object.assign({ uH: Terrain.tH, uG: Terrain.tG, uS1: t.s1, uS2: t.s2, uRut: Rut.tex, uRw: [Rut.cx, Rut.cz, 0, 0], uWorld: Terrain.world, uLod: [this.q.lod / 4, Terrain.n, 0, 0], uPl: L, uEsp: [0, 0, this.brilho()[2], 0] }, C)); Terrain.draw();
     GLX.use(this.P.sky, C); gl.depthMask(false); this.fsq(); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); for (const f of this.trans) f(mc, FR, C);
     gl.depthMask(true); gl.disable(gl.BLEND); gl.frontFace(gl.CCW); G.cockpit = ck; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.mir.c); gl.generateMipmap(gl.TEXTURE_2D); this.mirOn = true;
   },
@@ -81,11 +81,11 @@ const R = {
   common() { const t = this.tex; return { uEnv: t.env, uSky: t.sky, uSerra: t.serra, uShT: this.shT, uPrevC: this.rt[this.fr & 1 ^ 1].c, uPrevD: this.rt[this.fr & 1 ^ 1].d, uFoam: t.foam, uSS: t.ss }; },
   render(cam) {
     G.stat.d = 0; G.stat.t = 0; const asp = this.w / this.h, V = m4.view(cam.p, cam.R, cam.U, cam.F), P = m4.persp(cam.fy, asp, cam.n, cam.f), VP = m4.mul(P, V); cam.VP = VP; const FR = cam.fr = frustum(VP); if (cam.cut) { this.prevVP = null; cam.cut = false; }
-    this.shadows(cam); this.espelho(cam, P); this.frame(0, VP, cam); this.bindSlot(0);
+    Rut.sync(cam); this.shadows(cam); this.espelho(cam, P); this.frame(0, VP, cam); this.bindSlot(0);
     const cur = this.rt[this.fr & 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, this.msF || cur.f); gl.viewport(0, 0, this.w, this.h); gl.clearColor(0, 0, 0, 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE);
     const C = this.C = this.common(), t = this.tex;
     for (const f of this.opaque) f(cam, FR, C);
-    Terrain.select(cam.p, FR, this.q.lod); gl.disable(gl.CULL_FACE); GLX.use(this.P.terr, Object.assign({ uH: Terrain.tH, uG: Terrain.tG, uS1: t.s1, uS2: t.s2, uWorld: Terrain.world, uLod: [this.q.lod, Terrain.n, 0, 0], uEsp: [this.mirOn ? 1 : 0, ...this.brilho().slice(1)], uPl: this.pl || [0, 1, 0, 0], uMirVP: this.mirVP || VP, uMir: this.mir && this.mir.c, uMirD: this.mir && this.mir.d }, C)); Terrain.draw();
+    Terrain.select(cam.p, FR, this.q.lod / 4); gl.disable(gl.CULL_FACE); GLX.use(this.P.terr, Object.assign({ uH: Terrain.tH, uG: Terrain.tG, uS1: t.s1, uS2: t.s2, uRut: Rut.tex, uRw: [Rut.cx, Rut.cz, 0, 0], uWorld: Terrain.world, uLod: [this.q.lod / 4, Terrain.n, 0, 0], uEsp: [this.mirOn ? 1 : 0, ...this.brilho().slice(1)], uPl: this.pl || [0, 1, 0, 0], uMirVP: this.mirVP || VP, uMir: this.mir && this.mir.c, uMirD: this.mir && this.mir.d }, C)); Terrain.draw();
     GLX.use(this.P.sky, C); gl.depthMask(false); this.fsq();
     gl.enable(gl.BLEND); for (const f of this.decal) f(cam, FR, C);
     gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(true); GLX.use(this.P.sea, Object.assign({ uHs: Terrain.tHs, uW: t.wave, uWorld: Terrain.world, uGrid: [Math.round(cam.p[0] / 1.6) * 1.6, 0, 0, 0] }, C)); Sea.draw(); gl.depthMask(false);

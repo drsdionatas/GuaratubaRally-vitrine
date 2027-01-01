@@ -33,7 +33,7 @@ const FX = {
 const Tracks = {
   max: 9000, i: 0, n: 0,
   init() { const F = 11; this.F = F; this.d = new Float32Array(4 * F); this.vb = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, this.max * 4 * F * 4, gl.DYNAMIC_DRAW); const I = new Uint32Array(this.max * 6); for (let k = 0; k < this.max; k++) I.set([k * 4, k * 4 + 1, k * 4 + 2, k * 4 + 2, k * 4 + 1, k * 4 + 3], k * 6); const ib = GLX.buf(I, gl.ELEMENT_ARRAY_BUFFER); this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); const s = F * 4; gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, s, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, s, 12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, s, 28); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bindVertexArray(null); },
-  clear(cars) { this.i = 0; this.n = 0; for (const c of cars) for (const w of c.wh) w.tk = null; },
+  clear(cars) { this.i = 0; this.n = 0; for (const c of cars) for (const w of c.wh) { w.tk = null; w.ra = null; w.rt = w.ro = w.trilho = 0; } Rut.clear(); },
   add(c) {
     const me = c.i === 0; for (const w of c.wh) {
       if (!me && w.k < 2) continue; if (!w.on || w.piso === PISO.agua) { w.tk = null; continue; } const x = w.p[0], z = w.p[2], y = W.h(x, z) + .014, t = w.tk; const wet = w.piso === PISO.molhada ? 1 : 0, al = w.piso === PISO.mato ? .35 : wet ? .75 : 1;
@@ -41,5 +41,5 @@ const Tracks = {
       if (t.L) { const D = [], P = (p, u, v, a) => D.push(p[0], p[1], p[2], ux, uz, 0, 0, u, v, a, wet); P(t.L, 1, t.v, t.al); P(t.R, -1, t.v, t.al); P(L, 1, t.v + d, al); P(Rr, -1, t.v + d, al); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, this.i * 4 * this.F * 4, new Float32Array(D)); this.i = (this.i + 1) % this.max; this.n = Math.min(this.n + 1, this.max); } w.tk = { x, y, z, v: (t.v + d) % 100, L, R: Rr, al };
     }
   },
-  draw(cam, F, C) { if (!this.n) return; gl.blendFuncSeparate(gl.DST_COLOR, gl.SRC_COLOR, gl.ZERO, gl.ONE); GLX.use(R.P.trk); gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.n * 6, gl.UNSIGNED_INT, 0); G.stat.d++; }
+  draw(cam, F, C) { if (!this.n) return; gl.blendFuncSeparate(gl.DST_COLOR, gl.SRC_COLOR, gl.ZERO, gl.ONE); GLX.use(R.P.trk, { uRut: Rut.tex, uRw: [Rut.cx, Rut.cz, 0, 0] }); gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.n * 6, gl.UNSIGNED_INT, 0); G.stat.d++; }
 };

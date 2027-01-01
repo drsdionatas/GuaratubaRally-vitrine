@@ -26,6 +26,8 @@ O modo Auto escolhe a qualidade e ajusta a resolução sozinho. Se travar, use L
 
 O motor 3D foi escrito para este jogo em JavaScript e WebGL 2, sem bibliotecas. Céu, nuvens, Serra do Mar, areia, ondas e espuma foram calculados pelos programas da pasta `ferramentas/`, e o som é gerado na hora.
 
+Os pneus cavam sulcos reais na areia, que duram a corrida inteira e são alisados pelas ondas (`jogar/js/sulcos.js`).
+
 ## Trailer
 
 Um minuto e vinte e dois segundos, desenhados quadro a quadro pelo motor do jogo. Trilha, impactos e motores foram gerados por programa. A narração usa voz sintética e não imita nenhuma pessoa real. O roteiro e as cenas estão em `ferramentas/trailer/`.
